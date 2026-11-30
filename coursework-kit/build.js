@@ -77,6 +77,23 @@ if (fs.existsSync(imgSrc)) fs.cpSync(imgSrc, path.join(OUT, 'images'), { recursi
 docs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 const latest = docs.filter(d => d.layout === 'article').map(d => ({ slug: d.slug, title: d.title, category: d.category || '', summary: d.standfirst || d.summary || '', date: String(d.date), mins: d.mins, url: path.basename(OUT) + '/' + d.slug + '.html' }));
 fs.writeFileSync(path.join(OUT, 'latest.js'), '/* written by build.js, do not edit */\nconst ARTICLES = ' + JSON.stringify(latest, null, 2) + ';\nconst ARTICLES_INDEX = ' + JSON.stringify(path.basename(OUT) + '/index.html') + ';\n');
+const typed = path.resolve('..', 'src', 'data', 'articles.generated.ts');
+const ts = `/* written by build.js, do not edit */
+export interface Article {
+  slug: string
+  title: string
+  category: string
+  summary: string
+  date: string
+  mins: number
+  url: string
+}
+
+export const articles: Article[] = ${JSON.stringify(latest, null, 2)};
+
+export const articlesIndex = ${JSON.stringify(path.basename(OUT) + '/index.html')};
+`;
+fs.writeFileSync(typed, ts);
 const tags = [...new Set(docs.flatMap(d => d.tags || []))];
 const idx = `<div class="wrap one"><main><h1>${esc(cfg.sectionName)}</h1><p class="lead">${esc(cfg.intro)}</p>
 <input id="q" type="search" placeholder="Search" aria-label="Search">

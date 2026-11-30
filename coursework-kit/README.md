@@ -5,19 +5,18 @@ Turns Markdown files into pages in the same style as your portfolio, plus a sear
 ## Folder layout (put these side by side in your website project)
 ```
 your-website/
-  index.html, content.js, ...
-  coursework-kit/        <- this folder
-  articles/              <- generated pages (the build creates and overwrites this)
+  src/, index.html, package.json   <- the React app
+  coursework-kit/                  <- this folder
+  public/articles/                 <- generated pages (the build creates and overwrites this)
 ```
 
 ## First time
 1. Copy the `coursework-kit` folder into your website project.
 2. Open `coursework-kit/config.json` and set `baseUrl` to your live address (used in the citation text).
 3. In the terminal: `cd coursework-kit`, `npm install`, then `node build.js`.
-4. The pages appear in `../articles/`. Open `articles/index.html` (or run `npx serve ..`) to check them.
-5. Link to them from your site, for example in the sidebar of `index.html`:
-   `<a href="articles/">Articles</a>`
-6. Commit and push as usual. The generated `coursework/` folder is what gets published.
+4. Pages appear in `../public/articles/` and the typed feed is written to `../src/data/articles.generated.ts`. Open `public/articles/index.html` (or run `npm run dev` and visit `/articles/`) to check them.
+5. The homepage reads `src/data/articles.generated.ts` automatically, so no manual linking is needed.
+6. Commit and push as usual. The GitHub Actions workflow copies `public/articles/` into the built site.
 
 ## Add another coursework
 1. Copy a file from `templates/` into `docs/` (article, report, essay, case study, reflective journal).

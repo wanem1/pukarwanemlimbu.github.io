@@ -2,7 +2,7 @@
   "siteName": "Pukar Wanem Limbu",
   "baseUrl": "https://pukarwanemlimbu.com.np",
   "homeLink": "../index.html",
-  "outDir": "../articles",
+  "outDir": "../public/articles",
   "sectionName": "Articles",
   "intro": "Articles and write-ups on HR, design and 3D.",
   "rights": "© Pukar Wanem Limbu. You may quote short excerpts with credit and a link back.",
