@@ -1893,71 +1893,17 @@ img {
 
 .about-stage__media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   min-height: 16rem;
   overflow: hidden;
   background: var(--panel-2);
 }
 
-.about-stage__frame {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-}
-
-.about-stage__frame[hidden] {
-  display: none;
-}
-
-.about-stage__frame img {
+.about-stage__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-}
-
-.about-stage__frame::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 48%;
-  background: linear-gradient(to top, rgba(20, 20, 20, 0.82), transparent);
-  pointer-events: none;
-}
-
-.about-stage__frame.is-active {
-  animation: about-frame-in 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.about-stage__caption {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  left: 1rem;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
-}
-
-.about-stage__caption .label {
-  color: var(--on-image);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
-}
-
-.about-stage__controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.7rem 0.85rem;
-  border-top: 1px solid var(--line);
-}
-
-.about-stage__buttons {
-  display: flex;
-  gap: 0.4rem;
 }
 
 .about-profile {
@@ -2032,17 +1978,6 @@ img {
 
 .about-facts a:hover {
   text-decoration: underline;
-}
-
-@keyframes about-frame-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -2615,10 +2550,6 @@ img {
 @media (min-width: 900px) {
   .about__grid {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  }
-
-  .about-stage__media {
-    aspect-ratio: 6 / 5;
   }
 
   .toolkit {

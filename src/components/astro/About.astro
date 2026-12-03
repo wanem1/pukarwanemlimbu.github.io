@@ -1,38 +1,5 @@
 ---
 import { site } from '../../data/site'
-
-const frames = [
-  {
-    src: '/images/cygnus-1.webp',
-    alt: 'Optycygnus, a 3D creature study by Pukar Wanem Limbu',
-    title: 'Optycygnus',
-    meta: 'Creature / 3D',
-  },
-  {
-    src: '/images/showcase-15.webp',
-    alt: 'Faker — Professional Player graphic design by Pukar Wanem Limbu',
-    title: 'Faker — Professional Player',
-    meta: 'Esports / Graphics',
-  },
-  {
-    src: '/images/pukar-wanem-6.webp',
-    alt: 'Atlas Vanguard, a 3D character study by Pukar Wanem Limbu',
-    title: 'Atlas Vanguard',
-    meta: 'Character / 3D',
-  },
-  {
-    src: '/images/wings-of-champions-cs2-steamworkshop.webp',
-    alt: 'Wings of Champions CS2 Steam Workshop tournament graphic',
-    title: 'Wings of Champions',
-    meta: 'Esports / Graphics',
-  },
-  {
-    src: '/images/rozzum-3-3d.webp',
-    alt: 'Rozzum 3D character study by Pukar Wanem Limbu',
-    title: 'Rozzum',
-    meta: 'Character / 3D',
-  },
-]
 ---
 
 <section id="about" class="section">
@@ -54,34 +21,11 @@ const frames = [
     <div class="about__grid">
       <figure class="panel about-stage" data-gsap="fade">
         <div class="about-stage__media">
-          {frames.map((frame, index) => (
-            <figure
-              class:list={['about-stage__frame', { 'is-active': index === 0 }]}
-              hidden={index !== 0}
-              data-about-frame
-            >
-              <img
-                src={frame.src}
-                alt={frame.alt}
-                loading={index === 0 ? 'eager' : 'lazy'}
-              />
-              <figcaption class="about-stage__caption">
-                <span class="label">{frame.title} — {frame.meta}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        <div class="about-stage__controls">
-          <span class="label" aria-live="polite" data-about-count>01 / {String(frames.length).padStart(2, '0')}</span>
-          <div class="about-stage__buttons">
-            <button type="button" class="icon-button" aria-label="Previous selected work" data-about-previous>
-              <span aria-hidden="true">←</span>
-            </button>
-            <button type="button" class="icon-button" aria-label="Next selected work" data-about-next>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
+          <img
+            src="/images/pukar-portrait.webp"
+            alt="Portrait of Pukar Wanem Limbu"
+            loading="eager"
+          />
         </div>
       </figure>
 
@@ -119,51 +63,3 @@ const frames = [
     </div>
   </div>
 </section>
-
-<script is:inline>
-  (() => {
-    const stage = document.querySelector('.about-stage')
-    if (!stage) return
-
-    const slides = Array.from(stage.querySelectorAll('[data-about-frame]'))
-    const count = stage.querySelector('[data-about-count]')
-    const previous = stage.querySelector('[data-about-previous]')
-    const next = stage.querySelector('[data-about-next]')
-    if (slides.length < 2 || !count || !previous || !next) return
-
-    let index = 0
-    let timer
-
-    const show = (nextIndex) => {
-      slides[index].hidden = true
-      slides[index].classList.remove('is-active')
-      index = (nextIndex + slides.length) % slides.length
-      slides[index].hidden = false
-      slides[index].classList.add('is-active')
-      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`
-    }
-
-    const stop = () => {
-      window.clearInterval(timer)
-      timer = undefined
-    }
-    const start = () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden || timer) return
-      timer = window.setInterval(() => show(index + 1), 5000)
-    }
-
-    previous.addEventListener('click', () => show(index - 1))
-    next.addEventListener('click', () => show(index + 1))
-    stage.addEventListener('mouseenter', stop)
-    stage.addEventListener('mouseleave', start)
-    stage.addEventListener('focusin', stop)
-    stage.addEventListener('focusout', (event) => {
-      if (!stage.contains(event.relatedTarget)) start()
-    })
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop()
-      else start()
-    })
-    start()
-  })()
-</script>
