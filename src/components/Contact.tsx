@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Check, Mail, Send } from 'lucide-react'
+import { ArrowUpRight, Check, Mail, Send } from 'lucide-react'
 import { site } from '../data/site'
 import { Reveal, Section, SectionHeading } from './ui'
 
@@ -81,70 +81,97 @@ export default function Contact() {
   return (
     <Section id="contact">
       <SectionHeading
-        index="07"
-        eyebrow="Get in touch"
+        eyebrow="Contact / 05"
         title={
           <>
-            Let's make something <span className="font-display italic text-accent">worth rendering</span>
+            Let's make something <span className="text-accent">worth rendering</span>
           </>
         }
         description="Have a project, a collaboration, or a question about a model? Send a note and I'll get back to you."
       />
 
-      <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
-        <Reveal className="panel flex flex-col justify-between p-5 sm:p-8">
+      <div className="contact__grid">
+        <Reveal className="panel contact__identity">
           <div>
             <div className="label">Direct line</div>
-            <a href={`mailto:${site.email}`} className="group mt-4 flex items-center gap-3 text-xl font-semibold sm:text-2xl">
-              <Mail size={19} className="text-accent" />
-              <span className="break-all group-hover:text-accent">{site.email}</span>
+            <a href={`mailto:${site.email}`} className="contact__email">
+              <Mail size={20} aria-hidden="true" />
+              <span>{site.email}</span>
             </a>
-            <p className="mt-6 text-sm leading-7 text-muted">
-              {site.availability}. Based in {site.location}, working with clients everywhere.
+            <p className="contact__note">
+              {site.availability}. Based in {site.location}.
             </p>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-px border border-line bg-line">
-            <div className="bg-panel p-4">
-              <div className="font-display text-2xl">48h</div>
-              <div className="label mt-1 text-[9px]">Typical reply</div>
+
+          <dl className="contact__facts">
+            <div>
+              <dt>Role</dt>
+              <dd>{site.role}</dd>
             </div>
-            <div className="bg-panel p-4">
-              <div className="font-display text-2xl">Remote</div>
-              <div className="label mt-1 text-[9px]">Preferred mode</div>
+            <div>
+              <dt>Based in</dt>
+              <dd>{site.location}</dd>
             </div>
+            <div>
+              <dt>Available for</dt>
+              <dd>{site.availability}</dd>
+            </div>
+          </dl>
+
+          <div className="contact__socials">
+            <div className="label">Elsewhere</div>
+            <ul>
+              {site.socials.map((social) => (
+                <li key={social.url}>
+                  <a href={social.url} target="_blank" rel="noreferrer">
+                    <span>{social.label}</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </Reveal>
 
-        <Reveal delay={0.1} className="panel p-5 sm:p-8">
-          <form onSubmit={submit} noValidate className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block">
+        <Reveal delay={0.1} className="panel contact__form-panel">
+          <div className="contact__form-head">
+            <div className="label">Project enquiry</div>
+            <h3>Send a note</h3>
+          </div>
+
+          <form onSubmit={submit} noValidate className="contact__form">
+            <div className="contact__field-row">
+              <label className="contact__field">
                 <span className="label">Name *</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} className="field mt-2" placeholder="Your name" maxLength={60} />
+                <input value={name} onChange={(event) => setName(event.target.value)} className="field" placeholder="Your name" maxLength={60} />
               </label>
-              <label className="block">
+              <label className="contact__field">
                 <span className="label">Email *</span>
-                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="field mt-2" placeholder="you@example.com" />
+                <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="field" placeholder="you@example.com" />
               </label>
             </div>
-            <label className="block">
+
+            <label className="contact__field">
               <span className="label">Subject</span>
-              <input value={subject} onChange={(event) => setSubject(event.target.value)} className="field mt-2" placeholder="What is this about?" maxLength={100} />
+              <input value={subject} onChange={(event) => setSubject(event.target.value)} className="field" placeholder="What is this about?" maxLength={100} />
             </label>
-            <label className="block">
+
+            <label className="contact__field">
               <span className="label">Message *</span>
-              <textarea value={message} onChange={(event) => setMessage(event.target.value)} className="field mt-2 min-h-36 resize-y" placeholder="Tell me a little about the project..." maxLength={2000} />
+              <textarea value={message} onChange={(event) => setMessage(event.target.value)} className="field contact__message" placeholder="Tell me a little about the project..." maxLength={2000} />
             </label>
+
             <div className="absolute -left-[9999px]" aria-hidden="true">
               <input type="checkbox" tabIndex={-1} autoComplete="off" checked={bot} onChange={(event) => setBot(event.target.checked)} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <div className={`text-xs ${ok === true ? 'text-mint' : ok === false ? 'text-accent' : 'text-muted'}`} role="status">
-                {ok === true && <Check size={13} className="mr-1 inline" />}
+
+            <div className="contact__form-foot">
+              <div className={`contact__status ${ok === true ? 'is-ok' : ok === false ? 'is-error' : ''}`} role="status">
+                {ok === true && <Check size={13} aria-hidden="true" />}
                 {status}
               </div>
               <button type="submit" disabled={busy} className="btn-primary disabled:opacity-50">
-                {busy ? 'Sending...' : 'Send message'} <Send size={14} />
+                {busy ? 'Sending...' : 'Send message'} <Send size={14} aria-hidden="true" />
               </button>
             </div>
           </form>

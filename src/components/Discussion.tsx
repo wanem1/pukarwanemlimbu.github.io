@@ -432,7 +432,7 @@ export default function Discussion() {
         eyebrow="Discussion"
         title={
           <>
-            Notes, questions & <span className="font-display italic text-accent">replies</span>
+            Notes, questions & <span className="text-accent">replies</span>
           </>
         }
         description="Leave feedback, ask about a workflow, or start a thread. Live comments are stored in Supabase; the local fallback keeps the conversation usable offline."

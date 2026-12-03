@@ -1,42 +1,61 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react'
-import { site, type Project, type ProjectType } from '../data/site'
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { site, type Project } from '../data/site'
 import { Reveal, Section, SectionHeading } from './ui'
 
-const MOBILE_perPage = 6
-const DESKTOP_perPage = 9
-const filters: Array<'All' | ProjectType> = ['All', 'Graphics', '3D']
+type Category = 'all' | '3d' | 'material' | 'jewelry' | 'graphic' | 'uiux' | 'teaching'
+
+const categoryOptions: Array<{ id: Category; label: string; full: string }> = [
+  { id: 'all', label: 'All', full: 'All projects' },
+  { id: '3d', label: '3D & characters', full: '3D assets and characters' },
+  { id: 'material', label: 'Material & surface', full: 'Material and surface work' },
+  { id: 'jewelry', label: 'Jewelry', full: 'Jewelry designs' },
+  { id: 'graphic', label: 'Social & posters', full: 'Social media and posters' },
+  { id: 'uiux', label: 'UI/UX', full: 'Event Management System' },
+  { id: 'teaching', label: 'Teaching', full: 'Teaching and production' },
+]
+
+function categoryOf(project: Project): Category {
+  if (project.type === 'Graphics') return 'graphic'
+  if (project.tags.includes('Character')) return '3d'
+  return 'material'
+}
+
+const layout = [
+  { span: 'md:col-span-7', media: 'aspect-[4/3] md:aspect-auto md:h-[26rem] lg:h-[32rem]' },
+  { span: 'md:col-span-5', media: 'aspect-[4/5] md:aspect-auto md:h-[26rem] lg:h-[32rem]' },
+  { span: 'md:col-span-5', media: 'aspect-[4/5] md:aspect-auto md:h-[26rem] lg:h-[32rem]' },
+  { span: 'md:col-span-7', media: 'aspect-[4/3] md:aspect-auto md:h-[26rem] lg:h-[32rem]' },
+  { span: 'md:col-span-6', media: 'aspect-[5/4] md:aspect-auto md:h-[22rem] lg:h-[26rem]' },
+  { span: 'md:col-span-6', media: 'aspect-[5/4] md:aspect-auto md:h-[22rem] lg:h-[26rem]' },
+]
+
+const lastLayout = {
+  span: 'md:col-span-12',
+  media: 'aspect-[16/9] md:aspect-auto md:h-[28rem] lg:h-[36rem]',
+}
+
+function countFor(id: Category) {
+  return id === 'all'
+    ? site.projects.length
+    : site.projects.filter((project) => categoryOf(project) === id).length
+}
 
 export default function WorkGallery() {
-  const [filter, setFilter] = useState<'All' | ProjectType>('All')
-  const [query, setQuery] = useState('')
-  const [page, setPage] = useState(0)
+  const [filter, setFilter] = useState<Category>('all')
   const [selected, setSelected] = useState<number | null>(null)
-  const [perPage, setPerPage] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth < 640 ? MOBILE_perPage : DESKTOP_perPage,
+
+  const projects = useMemo(
+    () => site.projects.filter((project) => filter === 'all' || categoryOf(project) === filter),
+    [filter],
   )
 
-  const projects = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    return site.projects.filter((project) => {
-      const matchesType = filter === 'All' || project.type === filter
-      const matchesTerm = !term || `${project.title} ${project.tags} ${project.type}`.toLowerCase().includes(term)
-      return matchesType && matchesTerm
-    })
-  }, [filter, query])
-
-  useEffect(() => setPage(0), [filter, query])
+  const activeProject: Project | null = selected === null ? null : projects[selected] ?? null
+  const activeLabel = categoryOptions.find((option) => option.id === filter)?.full ?? 'This category'
 
   useEffect(() => {
-    const update = () => setPerPage(window.innerWidth < 640 ? MOBILE_perPage : DESKTOP_perPage)
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [])
-
-  const pageCount = Math.max(1, Math.ceil(projects.length / perPage))
-  const currentPage = Math.min(page, pageCount - 1)
-  const visible = projects.slice(currentPage * perPage, currentPage * perPage + perPage)
-  const activeProject: Project | null = selected === null ? null : projects[selected] ?? null
+    setSelected(null)
+  }, [filter])
 
   useEffect(() => {
     if (activeProject === null) return
@@ -50,105 +69,122 @@ export default function WorkGallery() {
   }, [activeProject, projects.length])
 
   return (
-    <Section id="work">
+    <Section id="work" className="section--work">
       <SectionHeading
-        index="02"
         eyebrow="Selected work"
         title={
           <>
-            A catalogue of <span className="font-display italic text-accent">things made</span>
+            A catalogue of <span className="text-accent">things made</span>
           </>
         }
-        description="Graphics, 3D assets and visual experiments. Filter by discipline or search by tag, then open any piece for a closer look."
+        description="Graphics, 3D assets and visual experiments — a running index of commissions, studies and collaborations. Open any piece for a closer look."
         action={
           <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-            <span className="text-accent">{String(projects.length).padStart(2, '0')}</span> results
+            <span className="text-accent">{String(projects.length).padStart(2, '0')}</span> projects
           </div>
         }
       />
 
-      <Reveal className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {filters.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={filter === item}
-              onClick={() => setFilter(item)}
-              className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors sm:px-4 sm:py-2 ${
-                filter === item ? 'border-accent bg-accent text-ink' : 'border-line text-muted hover:border-paper hover:text-paper'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-        <label className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search title or tag..." className="field pl-9 font-mono text-xs" aria-label="Search work" />
-        </label>
-      </Reveal>
+      <Reveal className="mb-8">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line pb-4">
+          {categoryOptions.map((option) => {
+            const active = filter === option.id
 
-      {visible.length === 0 ? (
-        <div className="panel grid min-h-64 place-items-center text-sm text-muted">Nothing matched that search. Try another tag.</div>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((project, index) => (
-            <Reveal key={`${project.image}-${index}`} delay={(index % 3) * 0.05}>
+            return (
               <button
+                key={option.id}
                 type="button"
-                onClick={() => setSelected(currentPage * perPage + index)}
-                className="group relative block aspect-square w-full overflow-hidden border border-line bg-panel text-left sm:aspect-[4/5]"
+                title={option.full}
+                aria-pressed={active}
+                onClick={() => setFilter(option.id)}
+                className={`group inline-flex items-baseline gap-1.5 font-mono text-xs uppercase tracking-[0.06em] transition-colors sm:text-[13px] ${
+                  active ? 'text-paper' : 'text-paper/60 hover:text-paper'
+                }`}
               >
-                <img
-                  src={`${site.imageFolder}${project.image}`}
-                  alt={project.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
-                <div className="absolute left-4 top-4 font-mono text-[10px] text-paper/70">{String(currentPage * perPage + index + 1).padStart(2, '0')}</div>
-                <div className="absolute right-4 top-4 border border-paper/30 bg-ink/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest text-paper">{project.type}</div>
-                <div className="absolute inset-x-4 bottom-4">
-                  <h3 className="text-base font-semibold leading-tight text-paper">{project.title}</h3>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">{project.tags}</p>
-                </div>
-                <span className="absolute bottom-4 right-4 grid h-8 w-8 translate-y-2 place-items-center bg-accent text-ink opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowRight size={15} />
+                {option.label}
+                <span className={`text-[10px] transition-colors ${active ? 'text-accent' : 'text-muted group-hover:text-accent'}`}>
+                  {String(countFor(option.id)).padStart(2, '0')}
                 </span>
               </button>
-            </Reveal>
-          ))}
+            )
+          })}
         </div>
-      )}
+      </Reveal>
 
-      {pageCount > 1 && (
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-          <button type="button" onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={currentPage === 0} className="grid h-9 w-9 place-items-center border border-line text-muted hover:border-accent hover:text-accent disabled:opacity-30" aria-label="Previous page">
-            <ArrowLeft size={15} />
-          </button>
-          {Array.from({ length: pageCount }, (_, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => setPage(index)}
-              aria-current={currentPage === index ? 'page' : undefined}
-              className={`h-9 min-w-9 px-3 font-mono text-xs transition-colors ${currentPage === index ? 'bg-accent text-ink' : 'border border-line text-muted hover:border-paper'}`}
-            >
-              {index + 1}
-            </button>
-          ))}
-          <button type="button" onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} disabled={currentPage === pageCount - 1} className="grid h-9 w-9 place-items-center border border-line text-muted hover:border-accent hover:text-accent disabled:opacity-30" aria-label="Next page">
-            <ArrowRight size={15} />
-          </button>
+      {projects.length === 0 ? (
+        <div className="panel grid min-h-64 place-items-center px-6 text-center">
+          <div>
+            <p className="font-display text-lg font-medium">{activeLabel}</p>
+            <p className="mt-1 text-sm text-muted">No projects in this category yet.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-12 lg:gap-x-8 lg:gap-y-14">
+          {projects.map((project, index) => {
+            const isLast = index === projects.length - 1 && projects.length % 2 === 1
+            const tile = isLast ? lastLayout : layout[index % layout.length]
+
+            return (
+              <Reveal key={`${project.image}-${index}`} className={tile.span} delay={(index % 3) * 0.04}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(index)}
+                  className="group block w-full text-left"
+                >
+                  <div className={`work-media relative w-full overflow-hidden bg-panel ${tile.media}`}>
+                    <div className="work-media__inner">
+                      <img
+                        src={`${site.imageFolder}${project.image}`}
+                        alt={project.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
+                      />
+                    </div>
+                    <span className="pointer-events-none absolute right-4 top-4 grid h-9 w-9 place-items-center bg-paper text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-2.5">
+                    <div className="flex min-w-0 flex-1 items-baseline gap-3">
+                      <span className="shrink-0 font-mono text-[10px] text-muted">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="font-display text-lg font-medium leading-tight tracking-[-0.02em] transition-colors group-hover:text-accent lg:text-xl">
+                        {project.title}
+                      </h3>
+                    </div>
+                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                      {project.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 pl-[1.7rem] font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                    {project.tags}
+                  </p>
+                </button>
+              </Reveal>
+            )
+          })}
         </div>
       )}
 
       {activeProject && selected !== null && (
-        <div className="fade-in fixed inset-0 z-[80] flex items-center justify-center bg-ink/95 p-4" onClick={() => setSelected(null)} role="dialog" aria-modal="true" aria-label={activeProject.title}>
-          <div className="fade-in w-full max-w-4xl border border-line bg-panel shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <button type="button" onClick={() => setSelected(null)} className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center border border-line bg-ink text-paper hover:text-accent" aria-label="Close preview" autoFocus>
+        <div
+          className="fade-in fixed inset-0 z-[80] flex items-center justify-center bg-ink/95 p-4"
+          onClick={() => setSelected(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeProject.title}
+        >
+          <div className="fade-in relative w-full max-w-4xl border border-line bg-panel shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center border border-line bg-ink text-paper hover:text-accent"
+              aria-label="Close preview"
+              autoFocus
+            >
               <X size={16} />
             </button>
             <div className="grid md:grid-cols-[1.4fr_1fr]">
@@ -157,17 +193,29 @@ export default function WorkGallery() {
               </div>
               <div className="flex flex-col justify-between gap-6 p-6 sm:p-8">
                 <div>
-                  <div className="label">Fig. {String(selected + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</div>
+                  <div className="label">
+                    Fig. {String(selected + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                  </div>
                   <h3 className="mt-4 text-2xl font-semibold leading-tight">{activeProject.title}</h3>
                   <p className="mt-3 text-sm leading-6 text-muted">{activeProject.tags}</p>
                 </div>
                 <div className="flex items-center justify-between border-t border-line pt-4">
                   <span className="label">{activeProject.type} / Selected work</span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setSelected((selected - 1 + projects.length) % projects.length)} className="grid h-9 w-9 place-items-center border border-line text-muted hover:border-accent hover:text-accent" aria-label="Previous project">
+                    <button
+                      type="button"
+                      onClick={() => setSelected((selected - 1 + projects.length) % projects.length)}
+                      className="grid h-9 w-9 place-items-center border border-line text-muted hover:border-accent hover:text-accent"
+                      aria-label="Previous project"
+                    >
                       <ArrowLeft size={15} />
                     </button>
-                    <button type="button" onClick={() => setSelected((selected + 1) % projects.length)} className="grid h-9 w-9 place-items-center border border-line text-muted hover:border-accent hover:text-accent" aria-label="Next project">
+                    <button
+                      type="button"
+                      onClick={() => setSelected((selected + 1) % projects.length)}
+                      className="grid h-9 w-9 place-items-center border border-line text-muted hover:border-accent hover:text-accent"
+                      aria-label="Next project"
+                    >
                       <ArrowRight size={15} />
                     </button>
                   </div>

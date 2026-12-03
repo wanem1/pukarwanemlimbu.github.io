@@ -1,0 +1,43 @@
+---
+import { site } from '../../data/site'
+---
+
+<section id="education" class="section">
+  <div class="shell">
+    <div class="section-head" data-gsap="fade">
+      <div class="section-head__main">
+        <div class="section-head__meta"><span class="label">Education / 04</span></div>
+        <h2 class="section-title">Formal study in <span class="accent">multimedia and management</span></h2>
+        <p class="section-desc">
+          A multimedia foundation, extended by project management study.
+        </p>
+      </div>
+      <div class="section-head__action">
+        <span class="label">{String(site.education.length).padStart(2, '0')} entries</span>
+      </div>
+    </div>
+
+    <article class="panel studio__panel" data-gsap="fade">
+      <div class="studio__panel-head">
+        <span class="label">Education / Timeline</span>
+        <span class="section-count">{String(site.education.length).padStart(2, '0')} entries</span>
+      </div>
+
+      <div>
+        {site.education.map((item, index) => (
+          <div class="edu-row">
+            <span class="edu-row__index">{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{item.qualification}</h3>
+              <div class="edu-row__place">{item.institution}</div>
+            </div>
+            <div>
+              <div class="edu-row__years">{item.years}</div>
+              {item.notes && <div class="edu-row__note">{item.notes}</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </article>
+  </div>
+</section>

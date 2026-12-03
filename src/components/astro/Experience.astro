@@ -1,0 +1,61 @@
+---
+import { site } from '../../data/site'
+
+type Role = (typeof site.experience)[number]
+
+const groups: { org: string; years: string; roles: Role[] }[] = []
+
+for (const entry of site.experience) {
+  const group = groups.find((item) => item.org === entry.org)
+  if (group) {
+    group.roles.push(entry)
+    if (!group.years && entry.years) group.years = entry.years
+  } else {
+    groups.push({ org: entry.org, years: entry.years, roles: [entry] })
+  }
+}
+---
+
+<section id="experience" class="section">
+  <div class="shell">
+    <div class="section-head" data-gsap="fade">
+      <div class="section-head__main">
+        <div class="section-head__meta"><span class="label">Experience / 03</span></div>
+        <h2 class="section-title">A working record across <span class="accent">design, education and operations</span></h2>
+        <p class="section-desc">
+          Professional practice spanning studio design, 3D production, teaching and people operations.
+        </p>
+      </div>
+      <div class="section-head__action">
+        <span class="label">{site.experience.length} roles / {groups.length} organizations</span>
+      </div>
+    </div>
+
+    <article class="panel studio__panel" data-gsap="fade">
+      <div class="studio__panel-head">
+        <span class="label">Employment / Timeline</span>
+        <span class="section-count">{String(groups.length).padStart(2, '0')} organizations</span>
+      </div>
+
+      <div class="timeline">
+        {groups.map((group) => (
+          <div class="timeline__item">
+            <div class="timeline__head">
+              <h3>{group.org}</h3>
+              {group.years && <span class="timeline__years">{group.years}</span>}
+            </div>
+
+            <div class="timeline__roles">
+              {group.roles.map((role) => (
+                <div class="timeline__role">
+                  <h4>{role.role}</h4>
+                  <p class="timeline__copy">{role.details}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </article>
+  </div>
+</section>

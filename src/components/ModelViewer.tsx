@@ -275,7 +275,7 @@ export default function ModelViewer() {
         eyebrow="Interactive viewer"
         title={
           <>
-            Objects in <span className="font-display italic text-accent">motion</span>
+            Objects in <span className="text-accent">motion</span>
           </>
         }
         description="Real-time WebGL inspection of jewelry and practice models. Drag to orbit, switch render passes, and compare mesh density."

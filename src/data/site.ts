@@ -34,6 +34,11 @@ export interface Certificate {
   title: string
 }
 
+export interface SocialLink {
+  label: string
+  url: string
+}
+
 export const site = {
   name: 'Pukar Wanem Limbu',
   initials: 'PWL',
@@ -60,13 +65,20 @@ export const site = {
   ],
   about: {
     paragraphs: [
-      'Multimedia Generalist and multi-disciplinary designer specializing in 3D modeling, character design, jewelry design, branding and UI collaboration. Experienced in creating game-ready assets in Autodesk Maya, production-ready jewelry designs in MatrixGold and marketing visuals in Adobe Photoshop, with proficiency in video editing and AI-driven content creation, plus experience supporting recruitment and HR operations.',
+      'Multimedia generalist and multidisciplinary designer working across 3D modelling, character design, jewelry design, branding and UI collaboration.',
+      'I create game-ready assets in Autodesk Maya, production-ready jewelry in MatrixGold, and marketing visuals in Adobe Photoshop. My experience also covers video editing, AI-driven content and recruitment and HR support.',
       'Passionate about blending creativity with technical precision.',
     ],
     role: 'Multimedia Generalist',
     location: 'Imadole, Lalitpur',
     availability: 'Commissions, residencies, collaborations',
   },
+  socials: [
+    { label: 'ArtStation', url: 'https://www.artstation.com/pukar_wanem' },
+    { label: 'Behance', url: 'https://www.behance.net/pukar_wanem_limbu' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/pukar-wanem/' },
+    { label: 'Instagram', url: 'https://www.instagram.com/_igaka15/' },
+  ] satisfies SocialLink[],
   projects: [
     { title: 'F1 Championship — Standings', type: 'Graphics', tags: 'Design, Graphics, Sports', image: 'showcase-1.webp' },
     { title: 'Race Winner — Celebration', type: 'Graphics', tags: 'Design, Graphics, Sports', image: 'showcase-2.webp' },

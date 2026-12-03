@@ -31,38 +31,35 @@ export function Reveal({ children, delay = 0, className = '' }: { children: Reac
 }
 
 export function SectionHeading({
-  index,
   eyebrow,
   title,
   description,
   action,
 }: {
-  index: string
+  index?: string
   eyebrow: string
   title: ReactNode
   description?: string
   action?: ReactNode
 }) {
   return (
-    <Reveal className="mb-7 flex flex-col gap-5 border-t border-line pt-5 sm:mb-10 sm:gap-6 sm:pt-6 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="font-mono text-xs text-accent">{index}</span>
-          <span className="h-px w-8 bg-accent" />
+    <Reveal className="section-head">
+      <div className="section-head__main">
+        <div className="section-head__meta">
           <span className="label">{eyebrow}</span>
         </div>
-        <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{title}</h2>
-        {description && <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted sm:mt-4 sm:text-sm">{description}</p>}
+        <h2 className="section-title">{title}</h2>
+        {description && <p className="section-desc">{description}</p>}
       </div>
-      {action}
+      {action && <div className="section-head__action">{action}</div>}
     </Reveal>
   )
 }
 
 export function Section({ id, children, className = '' }: { id: string; children: ReactNode; className?: string }) {
   return (
-    <section id={id} className={`scroll-mt-20 px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-24 ${className}`}>
-      <div className="mx-auto max-w-7xl">{children}</div>
+    <section id={id} className={`section ${className}`}>
+      <div className="shell">{children}</div>
     </section>
   )
 }

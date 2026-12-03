@@ -1,0 +1,72 @@
+---
+import { site } from '../../data/site'
+---
+
+<section id="about" class="section">
+  <div class="shell">
+    <div class="section-head" data-gsap="fade">
+      <div class="section-head__main">
+        <div class="section-head__meta"><span class="label">About / 01</span></div>
+        <h2 class="section-title">Designing between <span class="accent">creativity and precision</span></h2>
+        <p class="section-desc">
+          Multimedia generalist working across 3D modelling, character and jewelry design, branding,
+          UI collaboration and video.
+        </p>
+      </div>
+      <div class="section-head__action">
+        <span class="label">{site.location}</span>
+      </div>
+    </div>
+
+    <div class="studio__grid">
+      <figure class="panel about-figure" data-gsap="fade">
+        <div class="studio__about-media">
+          <img
+            src="/images/pukar-wanem-6.webp"
+            alt="Atlas Vanguard, a 3D character study by Pukar Wanem Limbu"
+            loading="lazy"
+          />
+        </div>
+        <figcaption class="about-figure__caption">
+          <span class="label">Selected work</span>
+          <span class="label">Atlas Vanguard / 3D</span>
+        </figcaption>
+      </figure>
+
+      <article class="panel" data-gsap="fade">
+        <div class="studio__about-body">
+          <div class="label">Profile</div>
+          <h3>{site.about.role}</h3>
+
+          <div class="studio__copy">
+            {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+
+          <div class="studio__pills">
+            <span class="pill">{site.about.location}</span>
+            <span class="pill">{site.about.availability}</span>
+          </div>
+
+          <dl class="about-facts">
+            <div>
+              <dt>Role</dt>
+              <dd>{site.about.role}</dd>
+            </div>
+            <div>
+              <dt>Based in</dt>
+              <dd>{site.about.location}</dd>
+            </div>
+            <div>
+              <dt>Available for</dt>
+              <dd>{site.about.availability}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+            </div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,112 @@
+---
+import '@fontsource-variable/space-grotesk'
+import '@fontsource-variable/inter'
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
+import '../styles/global.css'
+import Loader from '../components/astro/Loader.astro'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Pukar Wanem Limbu — Multimedia Generalist',
+  description = 'Multimedia generalist working across 3D, character and jewelry design, branding and motion.',
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#141414" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('pwl-theme')
+          const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches
+          const theme = saved === 'light' || saved === 'dark' ? saved : prefersLight ? 'light' : 'dark'
+          document.documentElement.dataset.theme = theme
+        } catch {
+          document.documentElement.dataset.theme = 'dark'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <Loader />
+    <div class="site-bg" aria-hidden="true"></div>
+    <slot />
+    <script>
+      import { gsap } from 'gsap'
+      import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+      gsap.registerPlugin(ScrollTrigger)
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      if (!reduce) {
+        const fadeItems = gsap.utils.toArray<HTMLElement>('[data-gsap="fade"]')
+        fadeItems.forEach((element) => {
+          gsap.from(element, {
+            y: 30,
+            opacity: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: element,
+              start: 'top 88%',
+              once: true,
+            },
+          })
+        })
+
+        const rules = gsap.utils.toArray<HTMLElement>('[data-gsap="rule"]')
+        rules.forEach((element) => {
+          gsap.from(element, {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 1.1,
+            ease: 'power3.inOut',
+            scrollTrigger: {
+              trigger: element,
+              start: 'top 92%',
+              once: true,
+            },
+          })
+        })
+
+        const playHero = () => {
+          const heroLines = gsap.utils.toArray<HTMLElement>('[data-hero-line]')
+          if (!heroLines.length) return
+
+          gsap.from(heroLines, {
+            yPercent: 110,
+            opacity: 0,
+            duration: 1,
+            ease: 'power4.out',
+            stagger: 0.08,
+            delay: 0.08,
+          })
+        }
+
+        if (document.documentElement.classList.contains('is-loading')) {
+          document.addEventListener('pwl:intro-complete', playHero, { once: true })
+        } else {
+          playHero()
+        }
+      }
+
+      window.addEventListener('load', () => ScrollTrigger.refresh())
+    </script>
+  </body>
+</html>

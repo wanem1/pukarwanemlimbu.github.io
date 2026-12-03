@@ -1,0 +1,54 @@
+---
+import { articles, articlesIndex } from '../../data/articles.generated'
+
+const recent = [...articles].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
+---
+
+<section id="journal" class="section">
+  <div class="shell">
+    <div class="section-head" data-gsap="fade">
+      <div class="section-head__main">
+        <div class="section-head__meta"><span class="label">Writing / Research</span></div>
+        <h2 class="section-title">Notes from the <span class="accent">desk</span></h2>
+        <p class="section-desc">
+          Longer-form thinking on HR, design practice and the systems behind creative work.
+        </p>
+      </div>
+      <div class="section-head__action">
+        <a href={`/${articlesIndex}`} class="btn">
+          View all articles
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M7 17L17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    {recent.length === 0 ? (
+      <div class="panel" style="display:grid;min-height:12rem;place-items:center;color:var(--muted);font-size:0.875rem">
+        No published articles yet.
+      </div>
+    ) : (
+      <div class="journal__grid">
+        {recent.map((article) => (
+          <a href={`/${article.url}`} class="article-card" data-gsap="fade">
+            <div>
+              <div class="article-card__top">
+                <span class="label">{article.category}</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M7 17L17 7M9 7h8v8" />
+                </svg>
+              </div>
+              <h3>{article.title}</h3>
+              <p>{article.summary}</p>
+            </div>
+            <div class="article-card__foot">
+              <span>{new Date(`${article.date}-01`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</span>
+              <span><span class="dot">/</span> {article.mins} min read</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</section>

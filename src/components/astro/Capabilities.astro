@@ -1,0 +1,79 @@
+---
+import { site } from '../../data/site'
+
+const skillGroups = [
+  { title: 'Software', items: site.skills.software },
+  { title: 'Technical', items: site.skills.technical },
+  { title: 'Interpersonal', items: site.skills.soft },
+]
+
+const totalSkills = skillGroups.reduce((total, group) => total + group.items.length, 0)
+---
+
+<section id="capabilities" class="section">
+  <div class="shell">
+    <div class="section-head" data-gsap="fade">
+      <div class="section-head__main">
+        <div class="section-head__meta"><span class="label">Capabilities / 02</span></div>
+        <h2 class="section-title">A practical <span class="accent">toolkit</span></h2>
+        <p class="section-desc">
+          The software, technical craft and interpersonal strengths behind the work.
+        </p>
+      </div>
+      <div class="section-head__action">
+        <span class="label">{totalSkills} skills listed</span>
+      </div>
+    </div>
+
+    <div class="studio__lower">
+      <article class="panel studio__panel" data-gsap="fade">
+        <div class="studio__panel-head">
+          <span class="label">Toolkit / Capabilities</span>
+          <span class="section-count">{totalSkills} listed</span>
+        </div>
+
+        <div class="skills-grid">
+          {skillGroups.map((group) => (
+            <div class="skill-group">
+              <div class="skill-group__head">
+                <h3>{group.title}</h3>
+                <span class="skill-group__code">{String(group.items.length).padStart(2, '0')}</span>
+              </div>
+              <ul>
+                {group.items.map((item) => (
+                  <li><span>{item}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <article class="panel studio__panel capabilities__certs" data-gsap="fade">
+        <div class="studio__panel-head">
+          <span class="label">Certificates</span>
+          <span class="section-count">{String(site.certificates.length).padStart(2, '0')}</span>
+        </div>
+
+        <div>
+          {site.certificates.map((item) => (
+            <div class="cert">
+              <div>
+                <div class="cert__provider">{item.provider}</div>
+                <div class="cert__title">{item.title}</div>
+              </div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" style="flex-shrink:0;color:var(--muted)" aria-hidden="true">
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
+            </div>
+          ))}
+        </div>
+
+        <div class="studio__note">
+          <q>Create with intent.</q>
+          <div class="label" style="margin-top:0.5rem">Working note / 2026</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

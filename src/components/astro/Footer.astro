@@ -1,0 +1,41 @@
+---
+import { site } from '../../data/site'
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__top">
+      <div>
+        <div class="footer-brand">
+          <span class="footer-mark">P.</span>
+          <span>{site.name}</span>
+        </div>
+        <p>
+          Designed and built with attention to detail. Everything on this site is hand-maintained — from the
+          geometry to the grid lines.
+        </p>
+      </div>
+
+      <div class="footer-meta">
+        <div>
+          <div class="label">Say hello</div>
+          <a href={`mailto:${site.email}`}>
+            {site.email}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </a>
+        </div>
+        <div>
+          <div class="label">Last edited</div>
+          <div class="footer-year">2026</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>

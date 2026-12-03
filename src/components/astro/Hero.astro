@@ -1,0 +1,115 @@
+---
+import { site } from '../../data/site'
+
+const roles = ['Graphic design', '3D modeling', 'Visual design', 'Management roles']
+
+const slides = [
+  { src: '/images/showcase-1.webp', label: 'Selected work' },
+  { src: '/images/pukar-wanem-2.webp', label: 'Atlas Vanguard character' },
+  { src: '/images/cygnus-1.webp', label: 'Optycygnus character' },
+  { src: '/images/showcase-5.webp', label: 'Selected work detail' },
+  { src: '/images/galaxy-1.webp', label: 'Galaxy simulation' },
+]
+---
+
+<section id="top" class="hero">
+  <div class="shell hero__inner">
+    <div class="hero__grid">
+      <div class="hero__content">
+        <div class="hero__meta" data-gsap="fade">
+          <div class="hero__intro">
+            <span class="hero__name">{site.name}</span>
+            <span class="label">Multidisciplinary designer / Nepal</span>
+          </div>
+
+          <span class="status">
+            <span class="status__dot" aria-hidden="true"></span>
+            Open to work
+          </span>
+        </div>
+
+        <h1 class="hero__title">
+          <span class="hero__line-wrap"><span class="hero__line" data-hero-line>I make things that live</span></span>
+          <span class="hero__line-wrap"><span class="hero__line" data-hero-line>between design and</span></span>
+          <span class="hero__line-wrap"><span class="hero__line" data-hero-line><span class="accent">technology</span>.</span></span>
+        </h1>
+
+        <p class="hero__lede" data-gsap="fade">
+          I'm Pukar Wanem Limbu, a multidisciplinary designer based in Nepal. I work across 3D
+          modelling, texturing, design, visual communication and digital experiences.
+        </p>
+
+        <div class="hero__available" data-gsap="fade">
+          <span class="label">Available for</span>
+          <div class="rotator" data-rotator aria-live="off">
+            <ul class="rotator__track" data-rotator-track>
+              {roles.map((role) => <li>{role}</li>)}
+              <li aria-hidden="true">{roles[0]}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hero__actions" data-gsap="fade">
+          <a class="link-cta" href="#work">View my work <span class="link-cta__arrow" aria-hidden="true">↓</span></a>
+          <a class="link-cta" href="#contact">Contact me <span class="link-cta__arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="hero__media" data-hero-media>
+        {slides.map((slide, index) => (
+          <figure class:list={['hero__slide', { 'is-active': index === 0 }]} data-hero-slide>
+            <img
+              src={slide.src}
+              alt={slide.label}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : 'auto'}
+            />
+          </figure>
+        ))}
+        <div class="hero__count" data-hero-count>01 / {String(slides.length).padStart(2, '0')}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const track = document.querySelector('[data-rotator-track]')
+    if (track && !reduce) {
+      const items = Array.from(track.children)
+      if (items.length >= 2) {
+        let index = 0
+        window.setInterval(() => {
+          const height = items[0].getBoundingClientRect().height
+          index += 1
+          track.style.transform = `translateY(-${index * height}px)`
+          if (index >= items.length - 1) {
+            window.setTimeout(() => {
+              track.style.transition = 'none'
+              track.style.transform = 'translateY(0)'
+              index = 0
+              void track.offsetHeight
+              track.style.transition = ''
+            }, 700)
+          }
+        }, 2600)
+      }
+    }
+
+    const slides = Array.from(document.querySelectorAll('[data-hero-slide]'))
+    const count = document.querySelector('[data-hero-count]')
+    if (slides.length > 1 && !reduce) {
+      let index = 0
+      window.setInterval(() => {
+        slides[index].classList.remove('is-active')
+        index = (index + 1) % slides.length
+        slides[index].classList.add('is-active')
+        if (count) {
+          count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`
+        }
+      }, 6500)
+    }
+  })()
+</script>

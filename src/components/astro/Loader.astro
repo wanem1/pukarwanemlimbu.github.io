@@ -1,0 +1,69 @@
+---
+import { site } from '../../data/site'
+
+const [firstName, ...rest] = site.name.split(' ')
+const lastName = rest.join(' ')
+---
+
+<div class="intro-loader" id="intro-loader" role="status" aria-live="polite">
+  <div class="intro-loader__top">
+    <span class="label">Portfolio / 2026</span>
+    <span class="label">{site.location}</span>
+  </div>
+
+  <div class="intro-loader__wordmark">
+    <span class="intro-loader__line">{firstName}</span>
+    <span class="intro-loader__line">{lastName}<span class="intro-loader__dot" aria-hidden="true">.</span></span>
+  </div>
+
+  <div class="intro-loader__bottom">
+    <div class="intro-loader__track">
+      <div class="intro-loader__fill"></div>
+    </div>
+    <div class="intro-loader__foot">
+      <span class="label">{site.role}</span>
+      <button type="button" class="intro-loader__skip" data-loader-skip>Skip intro</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const loader = document.getElementById('intro-loader')
+    if (!loader) return
+
+    const root = document.documentElement
+    let done = false
+    let finished = false
+
+    try {
+      done = sessionStorage.getItem('pwl-intro') === 'done'
+    } catch {
+      done = false
+    }
+
+    if (done) {
+      loader.remove()
+      return
+    }
+
+    root.classList.add('is-loading')
+
+    const finish = () => {
+      if (finished) return
+      finished = true
+      try {
+        sessionStorage.setItem('pwl-intro', 'done')
+      } catch {
+        /* storage may be unavailable */
+      }
+      root.classList.remove('is-loading')
+      document.dispatchEvent(new Event('pwl:intro-complete'))
+      loader.classList.add('is-exiting')
+      window.setTimeout(() => loader.remove(), 520)
+    }
+
+    loader.querySelector('[data-loader-skip]')?.addEventListener('click', finish)
+    window.setTimeout(finish, 2100)
+  })()
+</script>

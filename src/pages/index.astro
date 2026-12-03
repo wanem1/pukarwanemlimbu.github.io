@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/astro/Header.astro'
+import Hero from '../components/astro/Hero.astro'
+import About from '../components/astro/About.astro'
+import Capabilities from '../components/astro/Capabilities.astro'
+import Experience from '../components/astro/Experience.astro'
+import Education from '../components/astro/Education.astro'
+import Journal from '../components/astro/Journal.astro'
+import Footer from '../components/astro/Footer.astro'
+import WorkGallery from '../components/WorkGallery'
+import ModelViewer from '../components/ModelViewer'
+import Discussion from '../components/Discussion'
+import Contact from '../components/Contact'
+---
+
+<Layout>
+  <Header />
+  <main>
+    <Hero />
+    <WorkGallery client:visible />
+    <ModelViewer client:only="react" />
+    <About />
+    <Capabilities />
+    <Experience />
+    <Education />
+    <Journal />
+    <Discussion client:only="react" />
+    <Contact client:visible />
+  </main>
+  <Footer />
+</Layout>
