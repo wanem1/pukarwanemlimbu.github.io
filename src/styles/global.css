@@ -1947,74 +1947,17 @@ img {
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
 
-.about-stage__tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.about-stage__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.85rem;
   border-top: 1px solid var(--line);
 }
 
-@media (min-width: 640px) {
-  .about-stage__tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.about-stage__tab {
-  position: relative;
+.about-stage__buttons {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.85rem 1rem;
-  border: 0;
-  border-right: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.about-stage__tab:last-child {
-  border-right: 0;
-}
-
-.about-stage__tab::before {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto 0;
-  height: 1px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.3s ease;
-}
-
-.about-stage__tab:hover {
-  color: var(--paper);
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
-}
-
-.about-stage__tab.is-active {
-  color: var(--paper);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.about-stage__tab.is-active::before {
-  transform: scaleX(1);
-}
-
-.about-stage__tab-index {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-}
-
-.about-stage__tab-label {
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.2;
+  gap: 0.4rem;
 }
 
 .about-profile {

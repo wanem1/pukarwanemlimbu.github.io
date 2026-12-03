@@ -3,74 +3,34 @@ import { site } from '../../data/site'
 
 const frames = [
   {
-    src: '/images/rozzum-1-3d.webp',
-    alt: 'Rozzum 3D character study, front view',
-    title: 'Rozzum',
+    src: '/images/cygnus-1.webp',
+    alt: 'Optycygnus, a 3D creature study by Pukar Wanem Limbu',
+    title: 'Optycygnus',
+    meta: 'Creature / 3D',
+  },
+  {
+    src: '/images/showcase-15.webp',
+    alt: 'Faker — Professional Player graphic design by Pukar Wanem Limbu',
+    title: 'Faker — Professional Player',
+    meta: 'Esports / Graphics',
+  },
+  {
+    src: '/images/pukar-wanem-6.webp',
+    alt: 'Atlas Vanguard, a 3D character study by Pukar Wanem Limbu',
+    title: 'Atlas Vanguard',
     meta: 'Character / 3D',
-    tab: 'Rozzum 01',
-  },
-  {
-    src: '/images/rozzum-2-3d.webp',
-    alt: 'Rozzum 3D character study, back view',
-    title: 'Rozzum',
-    meta: 'Character / 3D',
-    tab: 'Rozzum 02',
-  },
-  {
-    src: '/images/rozzum-3-3d.webp',
-    alt: 'Rozzum 3D character study, portrait view',
-    title: 'Rozzum',
-    meta: 'Character / 3D',
-    tab: 'Rozzum 03',
-  },
-  {
-    src: '/images/vape-ad-1.webp',
-    alt: 'Vape product advertisement concept with Elf Bar, RELX, Nasty and Dojo branding',
-    title: 'Bold Pixel',
-    meta: 'Advertising / Graphics',
-    tab: 'Vape 01',
-  },
-  {
-    src: '/images/vape-ad-2.webp',
-    alt: 'Vape product advertisement concept featuring a pink lemonade theme',
-    title: 'Pink Lemonade',
-    meta: 'Advertising / Graphics',
-    tab: 'Vape 02',
-  },
-  {
-    src: '/images/vape-ad-3.webp',
-    alt: 'Vape product advertisement concept featuring grape flavour',
-    title: 'Grape Flavour',
-    meta: 'Advertising / Graphics',
-    tab: 'Vape 03',
-  },
-  {
-    src: '/images/vape-ad-4.webp',
-    alt: 'Vape product advertisement concept featuring Ruby Heart flavour',
-    title: 'Ruby Heart',
-    meta: 'Advertising / Graphics',
-    tab: 'Vape 04',
-  },
-  {
-    src: '/images/vape-ad-5.webp',
-    alt: 'Elf Bar Nic King Strawberry Watermelon vape advertisement',
-    title: 'Strawberry Watermelon',
-    meta: 'Advertising / Graphics',
-    tab: 'Vape 05',
-  },
-  {
-    src: '/images/vape-ad-6.webp',
-    alt: 'Vape product advertisement with kiwi, fruit and water splash',
-    title: 'Kiwi Splash',
-    meta: 'Advertising / Graphics',
-    tab: 'Vape 06',
   },
   {
     src: '/images/wings-of-champions-cs2-steamworkshop.webp',
     alt: 'Wings of Champions CS2 Steam Workshop tournament graphic',
     title: 'Wings of Champions',
     meta: 'Esports / Graphics',
-    tab: 'Steam Workshop',
+  },
+  {
+    src: '/images/rozzum-3-3d.webp',
+    alt: 'Rozzum 3D character study by Pukar Wanem Limbu',
+    title: 'Rozzum',
+    meta: 'Character / 3D',
   },
 ]
 ---
@@ -91,15 +51,12 @@ const frames = [
       </div>
     </div>
 
-    <div class="about__grid" data-about>
+    <div class="about__grid">
       <figure class="panel about-stage" data-gsap="fade">
         <div class="about-stage__media">
           {frames.map((frame, index) => (
             <figure
               class:list={['about-stage__frame', { 'is-active': index === 0 }]}
-              id={`about-frame-${index}`}
-              role="tabpanel"
-              aria-labelledby={`about-tab-${index}`}
               hidden={index !== 0}
               data-about-frame
             >
@@ -109,29 +66,22 @@ const frames = [
                 loading={index === 0 ? 'eager' : 'lazy'}
               />
               <figcaption class="about-stage__caption">
-                <span class="label">Selected work / {String(index + 1).padStart(2, '0')}</span>
                 <span class="label">{frame.title} — {frame.meta}</span>
               </figcaption>
             </figure>
           ))}
         </div>
 
-        <div class="about-stage__tabs" role="tablist" aria-label="Selected work">
-          {frames.map((frame, index) => (
-            <button
-              type="button"
-              class:list={['about-stage__tab', { 'is-active': index === 0 }]}
-              id={`about-tab-${index}`}
-              role="tab"
-              aria-selected={index === 0 ? 'true' : 'false'}
-              aria-controls={`about-frame-${index}`}
-              tabindex={index === 0 ? '0' : '-1'}
-              data-about-tab={index}
-            >
-              <span class="about-stage__tab-index">{String(index + 1).padStart(2, '0')}</span>
-              <span class="about-stage__tab-label">{frame.tab}</span>
+        <div class="about-stage__controls">
+          <span class="label" aria-live="polite" data-about-count>01 / {String(frames.length).padStart(2, '0')}</span>
+          <div class="about-stage__buttons">
+            <button type="button" class="icon-button" aria-label="Previous selected work" data-about-previous>
+              <span aria-hidden="true">←</span>
             </button>
-          ))}
+            <button type="button" class="icon-button" aria-label="Next selected work" data-about-next>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
       </figure>
 
@@ -172,43 +122,48 @@ const frames = [
 
 <script is:inline>
   (() => {
-    const root = document.querySelector('[data-about]')
-    if (!root) return
+    const stage = document.querySelector('.about-stage')
+    if (!stage) return
 
-    const tabs = Array.from(root.querySelectorAll('[data-about-tab]'))
-    const panels = Array.from(root.querySelectorAll('[data-about-frame]'))
-    if (!tabs.length || tabs.length !== panels.length) return
+    const slides = Array.from(stage.querySelectorAll('[data-about-frame]'))
+    const count = stage.querySelector('[data-about-count]')
+    const previous = stage.querySelector('[data-about-previous]')
+    const next = stage.querySelector('[data-about-next]')
+    if (slides.length < 2 || !count || !previous || !next) return
 
-    const activate = (index) => {
-      tabs.forEach((tab, tabIndex) => {
-        const active = tabIndex === index
-        tab.classList.toggle('is-active', active)
-        tab.setAttribute('aria-selected', String(active))
-        tab.tabIndex = active ? 0 : -1
-      })
-      panels.forEach((panel, panelIndex) => {
-        const active = panelIndex === index
-        panel.hidden = !active
-        panel.classList.toggle('is-active', active)
-      })
+    let index = 0
+    let timer
+
+    const show = (nextIndex) => {
+      slides[index].hidden = true
+      slides[index].classList.remove('is-active')
+      index = (nextIndex + slides.length) % slides.length
+      slides[index].hidden = false
+      slides[index].classList.add('is-active')
+      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`
     }
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(index))
-    })
+    const stop = () => {
+      window.clearInterval(timer)
+      timer = undefined
+    }
+    const start = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden || timer) return
+      timer = window.setInterval(() => show(index + 1), 5000)
+    }
 
-    root.addEventListener('keydown', (event) => {
-      const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
-      if (!keys.includes(event.key)) return
-      event.preventDefault()
-      const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
-      let next = current
-      if (event.key === 'Home') next = 0
-      else if (event.key === 'End') next = tabs.length - 1
-      else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length
-      else next = (current - 1 + tabs.length) % tabs.length
-      activate(next)
-      tabs[next].focus()
+    previous.addEventListener('click', () => show(index - 1))
+    next.addEventListener('click', () => show(index + 1))
+    stage.addEventListener('mouseenter', stop)
+    stage.addEventListener('mouseleave', start)
+    stage.addEventListener('focusin', stop)
+    stage.addEventListener('focusout', (event) => {
+      if (!stage.contains(event.relatedTarget)) start()
     })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop()
+      else start()
+    })
+    start()
   })()
 </script>
