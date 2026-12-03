@@ -54,9 +54,11 @@ const {
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       const progressLine = document.querySelector<HTMLElement>('.header-line')
-      const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()')
+      const nativeProgress = progressLine
+        ? getComputedStyle(progressLine, '::after').animationName === 'scroll-progress'
+        : false
 
-      if (progressLine && (reduce || !supportsScrollTimeline)) {
+      if (progressLine && (reduce || !nativeProgress)) {
         let frame = 0
 
         const updateProgress = () => {
