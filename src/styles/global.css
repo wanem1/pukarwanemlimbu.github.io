@@ -409,7 +409,7 @@ img {
 .header-line {
   position: relative;
   flex: 1 1 auto;
-  height: 1px;
+  height: 2px;
   min-width: 1rem;
   background: var(--line);
 }
@@ -419,7 +419,7 @@ img {
   inset: 0;
   background: var(--accent);
   content: "";
-  transform: scaleX(0);
+  transform: scaleX(var(--scroll-progress, 0));
   transform-origin: 0 50%;
 }
 
@@ -510,6 +510,34 @@ img {
 
   .site-nav {
     gap: 0.7rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header__inner {
+    gap: 0.5rem;
+  }
+
+  .header-tools {
+    gap: 0.4rem;
+  }
+
+  .header-line {
+    min-width: 2rem;
+  }
+
+  .site-nav {
+    gap: 0.4rem;
+  }
+
+  .nav-link {
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+  }
+
+  .theme-toggle {
+    width: 1.75rem;
+    height: 1.75rem;
   }
 }
 
