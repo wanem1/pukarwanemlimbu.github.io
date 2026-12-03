@@ -252,6 +252,65 @@ img {
   mask-image: radial-gradient(ellipse at 50% 20%, black 0%, transparent 82%);
 }
 
+.page-scrubber {
+  position: fixed;
+  z-index: 40;
+  top: 6.125rem;
+  right: 0.45rem;
+  bottom: 6.125rem;
+  width: 2.5rem;
+  pointer-events: none;
+}
+
+.page-scrubber__track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+  transform: translateX(-50%);
+}
+
+.page-scrubber__thumb {
+  position: absolute;
+  top: var(--scroll-position, 0%);
+  left: 50%;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
+  color: var(--muted);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.page-scrubber__thumb:hover,
+.page-scrubber__thumb:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.page-scrubber__thumb.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: grabbing;
+}
+
+@media (max-height: 480px) {
+  .page-scrubber {
+    top: 4.5rem;
+    bottom: 4.5rem;
+  }
+}
+
 .grid-fine {
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),

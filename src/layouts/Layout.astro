@@ -45,6 +45,25 @@ const {
   <body>
     <Loader />
     <div class="site-bg" aria-hidden="true"></div>
+    <div class="page-scrubber" data-page-scrubber>
+      <span class="page-scrubber__track" data-scroll-track aria-hidden="true"></span>
+      <button
+        type="button"
+        class="page-scrubber__thumb"
+        data-scroll-thumb
+        role="slider"
+        aria-label="Page scroll position"
+        aria-orientation="vertical"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        aria-valuetext="0% down the page"
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2.5v11m-3-7 3-3 3 3m-6 4 3 3 3-3" />
+        </svg>
+      </button>
+    </div>
     <slot />
     <script>
       import { gsap } from 'gsap'
@@ -57,24 +76,115 @@ const {
       const nativeProgress = progressLine
         ? getComputedStyle(progressLine, '::after').animationName === 'scroll-progress'
         : false
+      const scrollControl = document.querySelector<HTMLElement>('[data-page-scrubber]')
+      const scrollTrack = document.querySelector<HTMLElement>('[data-scroll-track]')
+      const scrollThumb = document.querySelector<HTMLButtonElement>('[data-scroll-thumb]')
+      const scrollRoot = document.scrollingElement
+      const getMaxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
 
-      if (progressLine && (reduce || !nativeProgress)) {
+      if (progressLine || scrollThumb) {
         let frame = 0
 
-        const updateProgress = () => {
+        const updateScrollState = () => {
           frame = 0
-          const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+          const maxScroll = getMaxScroll()
           const progress = maxScroll > 0 ? Math.max(0, Math.min(window.scrollY / maxScroll, 1)) : 0
-          progressLine.style.setProperty('--scroll-progress', String(progress))
+
+          if (progressLine && (reduce || !nativeProgress)) {
+            progressLine.style.setProperty('--scroll-progress', String(progress))
+          }
+          if (scrollThumb) {
+            scrollThumb.style.setProperty('--scroll-position', `${progress * 100}%`)
+            scrollThumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)))
+            scrollThumb.setAttribute('aria-valuetext', `${Math.round(progress * 100)}% down the page`)
+          }
         }
 
-        const scheduleProgressUpdate = () => {
-          if (!frame) frame = requestAnimationFrame(updateProgress)
+        const scheduleScrollStateUpdate = () => {
+          if (!frame) frame = requestAnimationFrame(updateScrollState)
         }
 
-        window.addEventListener('scroll', scheduleProgressUpdate, { passive: true })
-        window.addEventListener('resize', scheduleProgressUpdate, { passive: true })
-        updateProgress()
+        window.addEventListener('scroll', scheduleScrollStateUpdate, { passive: true })
+        window.addEventListener('resize', scheduleScrollStateUpdate, { passive: true })
+        updateScrollState()
+      }
+
+      if (scrollControl && scrollTrack && scrollThumb && scrollRoot) {
+        let dragging = false
+        let dragFrame = 0
+        let dragOffset = 0
+        let pointerY = 0
+        let previousScrollBehavior = ''
+
+        const scrollToPointer = (clientY: number) => {
+          const trackRect = scrollTrack.getBoundingClientRect()
+          const progress = trackRect.height > 0
+            ? Math.max(0, Math.min((clientY - dragOffset - trackRect.top) / trackRect.height, 1))
+            : 0
+          scrollRoot.scrollTop = progress * getMaxScroll()
+        }
+
+        const onPointerDown = (event: PointerEvent) => {
+          if (event.button !== 0 || !event.isPrimary) return
+          const thumbRect = scrollThumb.getBoundingClientRect()
+          dragOffset = event.clientY - (thumbRect.top + thumbRect.height / 2)
+          pointerY = event.clientY
+          dragging = true
+          previousScrollBehavior = document.documentElement.style.scrollBehavior
+          document.documentElement.style.scrollBehavior = 'auto'
+          scrollThumb.classList.add('is-dragging')
+          scrollThumb.setPointerCapture(event.pointerId)
+          event.preventDefault()
+        }
+
+        const onPointerMove = (event: PointerEvent) => {
+          if (!dragging) return
+          pointerY = event.clientY
+          if (dragFrame) return
+          dragFrame = requestAnimationFrame(() => {
+            dragFrame = 0
+            scrollToPointer(pointerY)
+          })
+        }
+
+        const onPointerUp = (event: PointerEvent) => {
+          if (!dragging) return
+          dragging = false
+          if (dragFrame) cancelAnimationFrame(dragFrame)
+          dragFrame = 0
+          scrollToPointer(event.clientY)
+          document.documentElement.style.scrollBehavior = previousScrollBehavior
+          scrollThumb.classList.remove('is-dragging')
+        }
+
+        const onKeyDown = (event: KeyboardEvent) => {
+          const maxScroll = getMaxScroll()
+          let nextScroll: number | null = null
+          const currentScroll = scrollRoot.scrollTop
+
+          if (event.key === 'ArrowDown') nextScroll = currentScroll + maxScroll * 0.02
+          if (event.key === 'ArrowUp') nextScroll = currentScroll - maxScroll * 0.02
+          if (event.key === 'PageDown') nextScroll = currentScroll + window.innerHeight * 0.8
+          if (event.key === 'PageUp') nextScroll = currentScroll - window.innerHeight * 0.8
+          if (event.key === 'Home') nextScroll = 0
+          if (event.key === 'End') nextScroll = maxScroll
+
+          if (nextScroll === null) return
+          event.preventDefault()
+          const targetScroll = Math.max(0, Math.min(nextScroll, maxScroll))
+          if (reduce || event.key === 'Home' || event.key === 'End') {
+            window.scrollTo({ top: targetScroll, behavior: 'instant' })
+          } else {
+            window.scrollTo({ top: targetScroll, behavior: 'smooth' })
+          }
+        }
+
+        scrollThumb.addEventListener('pointerdown', onPointerDown)
+        scrollThumb.addEventListener('pointermove', onPointerMove)
+        scrollThumb.addEventListener('pointerup', onPointerUp)
+        scrollThumb.addEventListener('pointercancel', onPointerUp)
+        scrollThumb.addEventListener('lostpointercapture', onPointerUp)
+        scrollThumb.addEventListener('keydown', onKeyDown)
       }
 
       if (!reduce) {
