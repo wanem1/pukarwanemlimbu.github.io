@@ -25,46 +25,82 @@ const totalSkills = skillGroups.reduce((total, group) => total + group.items.len
       </div>
     </div>
 
-    <div class="studio__lower">
-      <article class="panel studio__panel" data-gsap="fade">
+    <div class="toolkit" data-toolkit>
+      <article class="panel toolkit__main" data-gsap="fade">
         <div class="studio__panel-head">
           <span class="label">Toolkit / Capabilities</span>
           <span class="section-count">{totalSkills} listed</span>
         </div>
 
-        <div class="skills-grid">
-          {skillGroups.map((group) => (
-            <div class="skill-group">
-              <div class="skill-group__head">
-                <h3>{group.title}</h3>
-                <span class="skill-group__code">{String(group.items.length).padStart(2, '0')}</span>
-              </div>
-              <ul>
-                {group.items.map((item) => (
-                  <li><span>{item}</span></li>
-                ))}
-              </ul>
+        <div class="toolkit__body">
+          <div class="toolkit__rail" role="tablist" aria-label="Skill groups">
+            {skillGroups.map((group, index) => (
+              <button
+                type="button"
+                class:list={['toolkit__tab', { 'is-active': index === 0 }]}
+                id={`toolkit-tab-${index}`}
+                role="tab"
+                aria-selected={index === 0 ? 'true' : 'false'}
+                aria-controls={`toolkit-panel-${index}`}
+                tabindex={index === 0 ? '0' : '-1'}
+                data-toolkit-tab={index}
+              >
+                <span class="toolkit__tab-index">{String(index + 1).padStart(2, '0')}</span>
+                <span class="toolkit__tab-name">{group.title}</span>
+                <span class="toolkit__tab-count">{String(group.items.length).padStart(2, '0')}</span>
+              </button>
+            ))}
+
+            <div class="toolkit__legend">
+              <span class="label">Disciplines</span>
+              <span class="toolkit__total">{String(totalSkills).padStart(2, '0')}</span>
             </div>
-          ))}
+          </div>
+
+          <div class="toolkit__panels">
+            {skillGroups.map((group, index) => (
+              <div
+                class:list={['toolkit__panel-content', { 'is-active': index === 0 }]}
+                id={`toolkit-panel-${index}`}
+                role="tabpanel"
+                aria-labelledby={`toolkit-tab-${index}`}
+                hidden={index !== 0}
+                data-toolkit-panel
+              >
+                <div class="toolkit__panel-head">
+                  <h3>{group.title}</h3>
+                  <span class="label">{String(group.items.length).padStart(2, '0')} skills</span>
+                </div>
+
+                <ul class="toolkit__skills">
+                  {group.items.map((item, itemIndex) => (
+                    <li>
+                      <span class="toolkit__skill-index">{String(itemIndex + 1).padStart(2, '0')}</span>
+                      <span class="toolkit__skill-name">{item}</span>
+                      <span class="toolkit__skill-mark" aria-hidden="true">+</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </article>
 
-      <article class="panel studio__panel capabilities__certs" data-gsap="fade">
+      <aside class="panel toolkit__certs" data-gsap="fade">
         <div class="studio__panel-head">
           <span class="label">Certificates</span>
           <span class="section-count">{String(site.certificates.length).padStart(2, '0')}</span>
         </div>
 
-        <div>
-          {site.certificates.map((item) => (
+        <div class="cert-list">
+          {site.certificates.map((item, index) => (
             <div class="cert">
+              <span class="cert__tag">Cert {String(index + 1).padStart(2, '0')}</span>
               <div>
                 <div class="cert__provider">{item.provider}</div>
                 <div class="cert__title">{item.title}</div>
               </div>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" style="flex-shrink:0;color:var(--muted)" aria-hidden="true">
-                <path d="M7 17L17 7M9 7h8v8" />
-              </svg>
             </div>
           ))}
         </div>
@@ -73,7 +109,50 @@ const totalSkills = skillGroups.reduce((total, group) => total + group.items.len
           <q>Create with intent.</q>
           <div class="label" style="margin-top:0.5rem">Working note / 2026</div>
         </div>
-      </article>
+      </aside>
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-toolkit]')
+    if (!root) return
+
+    const tabs = Array.from(root.querySelectorAll('[data-toolkit-tab]'))
+    const panels = Array.from(root.querySelectorAll('[data-toolkit-panel]'))
+    if (!tabs.length || tabs.length !== panels.length) return
+
+    const activate = (index) => {
+      tabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === index
+        tab.classList.toggle('is-active', active)
+        tab.setAttribute('aria-selected', String(active))
+        tab.tabIndex = active ? 0 : -1
+      })
+      panels.forEach((panel, panelIndex) => {
+        const active = panelIndex === index
+        panel.hidden = !active
+        panel.classList.toggle('is-active', active)
+      })
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index))
+    })
+
+    root.addEventListener('keydown', (event) => {
+      const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+      if (!keys.includes(event.key)) return
+      event.preventDefault()
+      const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
+      let next = current
+      if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = tabs.length - 1
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length
+      else next = (current - 1 + tabs.length) % tabs.length
+      activate(next)
+      tabs[next].focus()
+    })
+  })()
+</script>

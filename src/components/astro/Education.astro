@@ -1,5 +1,14 @@
 ---
 import { site } from '../../data/site'
+
+const entries = site.education.map((item) => ({
+  ...item,
+  short: item.qualification.startsWith('MBA')
+    ? 'MBA'
+    : item.qualification.startsWith('BSc')
+      ? 'BSc (Hons)'
+      : item.qualification,
+}))
 ---
 
 <section id="education" class="section">
@@ -13,31 +22,129 @@ import { site } from '../../data/site'
         </p>
       </div>
       <div class="section-head__action">
-        <span class="label">{String(site.education.length).padStart(2, '0')} entries</span>
+        <span class="label">{String(entries.length).padStart(2, '0')} entries</span>
       </div>
     </div>
 
-    <article class="panel studio__panel" data-gsap="fade">
+    <article class="panel education__panel" data-gsap="fade" data-education>
       <div class="studio__panel-head">
         <span class="label">Education / Timeline</span>
-        <span class="section-count">{String(site.education.length).padStart(2, '0')} entries</span>
+        <span class="section-count">{String(entries.length).padStart(2, '0')} entries</span>
       </div>
 
-      <div>
-        {site.education.map((item, index) => (
-          <div class="edu-row">
-            <span class="edu-row__index">{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <h3>{item.qualification}</h3>
-              <div class="edu-row__place">{item.institution}</div>
+      <div class="education__viewer">
+        <div class="education__tabs" role="tablist" aria-label="Education history">
+          {entries.map((item, index) => (
+            <button
+              type="button"
+              class:list={['education__tab', { 'is-active': index === 0 }]}
+              id={`education-tab-${index}`}
+              role="tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-controls={`education-panel-${index}`}
+              tabindex={index === 0 ? '0' : '-1'}
+              data-education-tab={index}
+            >
+              <span class="education__tab-year">{item.years}</span>
+              <span class="education__tab-label">{item.short}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="education__stage">
+          {entries.map((item, index) => (
+            <div
+              class:list={['education__entry', { 'is-active': index === 0 }]}
+              id={`education-panel-${index}`}
+              role="tabpanel"
+              aria-labelledby={`education-tab-${index}`}
+              hidden={index !== 0}
+              data-education-panel
+            >
+              <span class="education__entry-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+
+              <div class="education__entry-body">
+                <div class="education__entry-meta">
+                  <span class="label">Study / {String(index + 1).padStart(2, '0')}</span>
+                  <span class="label">{item.years}</span>
+                </div>
+
+                <h3>{item.qualification}</h3>
+                <p class="education__entry-place">{item.institution}</p>
+
+                <div class="education__entry-foot">
+                  {item.notes && <span class="education__badge">{item.notes}</span>}
+                  <span class="label">Record / {String(index + 1).padStart(2, '0')} of {String(entries.length).padStart(2, '0')}</span>
+                </div>
+              </div>
             </div>
-            <div>
-              <div class="edu-row__years">{item.years}</div>
-              {item.notes && <div class="edu-row__note">{item.notes}</div>}
-            </div>
+          ))}
+        </div>
+
+        <div class="education__controls">
+          <button type="button" class="education__arrow" data-education-prev aria-label="Previous education entry">
+            <span aria-hidden="true">←</span>
+          </button>
+          <div class="education__progress" aria-hidden="true">
+            <span data-education-progress style={`width: ${(1 / entries.length) * 100}%`}></span>
           </div>
-        ))}
+          <button type="button" class="education__arrow" data-education-next aria-label="Next education entry">
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </article>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-education]')
+    if (!root) return
+
+    const tabs = Array.from(root.querySelectorAll('[data-education-tab]'))
+    const panels = Array.from(root.querySelectorAll('[data-education-panel]'))
+    const previous = root.querySelector('[data-education-prev]')
+    const next = root.querySelector('[data-education-next]')
+    const progress = root.querySelector('[data-education-progress]')
+    if (!tabs.length || tabs.length !== panels.length) return
+
+    let current = 0
+
+    const activate = (index) => {
+      current = (index + tabs.length) % tabs.length
+      tabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === current
+        tab.classList.toggle('is-active', active)
+        tab.setAttribute('aria-selected', String(active))
+        tab.tabIndex = active ? 0 : -1
+      })
+      panels.forEach((panel, panelIndex) => {
+        const active = panelIndex === current
+        panel.hidden = !active
+        panel.classList.toggle('is-active', active)
+      })
+      if (progress) progress.style.width = `${((current + 1) / panels.length) * 100}%`
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index))
+    })
+
+    previous?.addEventListener('click', () => activate(current - 1))
+    next?.addEventListener('click', () => activate(current + 1))
+
+    root.addEventListener('keydown', (event) => {
+      const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+      if (!keys.includes(event.key)) return
+      event.preventDefault()
+      let target = current
+      if (event.key === 'Home') target = 0
+      else if (event.key === 'End') target = tabs.length - 1
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = current + 1
+      else target = current - 1
+      activate(target)
+      tabs[current].focus()
+    })
+  })()
+</script>

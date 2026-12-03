@@ -31,27 +31,59 @@ for (const entry of site.experience) {
       </div>
     </div>
 
-    <article class="panel studio__panel" data-gsap="fade">
+    <article class="panel experience__panel" data-gsap="fade">
       <div class="studio__panel-head">
         <span class="label">Employment / Timeline</span>
         <span class="section-count">{String(groups.length).padStart(2, '0')} organizations</span>
       </div>
 
-      <div class="timeline">
-        {groups.map((group) => (
-          <div class="timeline__item">
-            <div class="timeline__head">
-              <h3>{group.org}</h3>
-              {group.years && <span class="timeline__years">{group.years}</span>}
-            </div>
+      <div class="experience__list" data-experience>
+        {groups.map((group, index) => (
+          <div class:list={['experience-item', { 'is-open': index === 0 }]} data-experience-item>
+            <h3 class="experience-item__heading">
+              <button
+                type="button"
+                class="experience-item__trigger"
+                id={`experience-trigger-${index}`}
+                aria-expanded={index === 0 ? 'true' : 'false'}
+                aria-controls={`experience-panel-${index}`}
+                data-experience-trigger={index}
+              >
+                <span class="experience-item__index">{String(index + 1).padStart(2, '0')}</span>
+                <span class="experience-item__org">{group.org}</span>
+                {group.years && <span class="experience-item__years">{group.years}</span>}
+                <span class="experience-item__count">
+                  {group.roles.length} {group.roles.length === 1 ? 'role' : 'roles'}
+                </span>
+                <span class="experience-item__icon" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                </span>
+              </button>
+            </h3>
 
-            <div class="timeline__roles">
-              {group.roles.map((role) => (
-                <div class="timeline__role">
-                  <h4>{role.role}</h4>
-                  <p class="timeline__copy">{role.details}</p>
+            <div
+              class="experience-item__content"
+              id={`experience-panel-${index}`}
+              role="region"
+              aria-labelledby={`experience-trigger-${index}`}
+              aria-hidden={index === 0 ? 'false' : 'true'}
+              data-experience-content
+            >
+              <div class="experience-item__inner">
+                <div class="experience-item__roles">
+                  {group.roles.map((role, roleIndex) => (
+                    <div class="experience-role">
+                      <div class="experience-role__meta">
+                        <span class="label">Role / {String(roleIndex + 1).padStart(2, '0')}</span>
+                        {role.years && <span class="label">{role.years}</span>}
+                      </div>
+                      <h4>{role.role}</h4>
+                      <p>{role.details}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         ))}
@@ -59,3 +91,34 @@ for (const entry of site.experience) {
     </article>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-experience]')
+    if (!root) return
+
+    const items = Array.from(root.querySelectorAll('[data-experience-item]'))
+    const triggers = Array.from(root.querySelectorAll('[data-experience-trigger]'))
+    if (!items.length || items.length !== triggers.length) return
+
+    const open = (index) => {
+      items.forEach((item, itemIndex) => {
+        const active = itemIndex === index
+        const trigger = triggers[itemIndex]
+        const content = item.querySelector('[data-experience-content]')
+        item.classList.toggle('is-open', active)
+        trigger.setAttribute('aria-expanded', String(active))
+        if (!content) return
+        content.setAttribute('aria-hidden', String(!active))
+        if (active) content.removeAttribute('inert')
+        else content.setAttribute('inert', '')
+      })
+    }
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => open(index))
+    })
+
+    open(0)
+  })()
+</script>

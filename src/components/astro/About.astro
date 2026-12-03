@@ -1,5 +1,29 @@
 ---
 import { site } from '../../data/site'
+
+const frames = [
+  {
+    src: '/images/pukar-wanem-6.webp',
+    alt: 'Atlas Vanguard, a 3D character study by Pukar Wanem Limbu',
+    title: 'Atlas Vanguard',
+    meta: 'Character / 3D',
+    tab: 'Character',
+  },
+  {
+    src: '/images/cygnus-1.webp',
+    alt: 'Optycygnus, a 3D creature study by Pukar Wanem Limbu',
+    title: 'Optycygnus',
+    meta: 'Creature / 3D',
+    tab: 'Creature',
+  },
+  {
+    src: '/images/galaxy-2.webp',
+    alt: 'Galaxy, a 3D simulation study by Pukar Wanem Limbu',
+    title: 'Galaxy',
+    meta: 'Simulation / 3D',
+    tab: 'Simulation',
+  },
+]
 ---
 
 <section id="about" class="section">
@@ -18,55 +42,124 @@ import { site } from '../../data/site'
       </div>
     </div>
 
-    <div class="studio__grid">
-      <figure class="panel about-figure" data-gsap="fade">
-        <div class="studio__about-media">
-          <img
-            src="/images/pukar-wanem-6.webp"
-            alt="Atlas Vanguard, a 3D character study by Pukar Wanem Limbu"
-            loading="lazy"
-          />
+    <div class="about__grid" data-about>
+      <figure class="panel about-stage" data-gsap="fade">
+        <div class="about-stage__media">
+          {frames.map((frame, index) => (
+            <figure
+              class:list={['about-stage__frame', { 'is-active': index === 0 }]}
+              id={`about-frame-${index}`}
+              role="tabpanel"
+              aria-labelledby={`about-tab-${index}`}
+              hidden={index !== 0}
+              data-about-frame
+            >
+              <img
+                src={frame.src}
+                alt={frame.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+              />
+              <figcaption class="about-stage__caption">
+                <span class="label">Selected work / {String(index + 1).padStart(2, '0')}</span>
+                <span class="label">{frame.title} — {frame.meta}</span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
-        <figcaption class="about-figure__caption">
-          <span class="label">Selected work</span>
-          <span class="label">Atlas Vanguard / 3D</span>
-        </figcaption>
+
+        <div class="about-stage__tabs" role="tablist" aria-label="Selected work">
+          {frames.map((frame, index) => (
+            <button
+              type="button"
+              class:list={['about-stage__tab', { 'is-active': index === 0 }]}
+              id={`about-tab-${index}`}
+              role="tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-controls={`about-frame-${index}`}
+              tabindex={index === 0 ? '0' : '-1'}
+              data-about-tab={index}
+            >
+              <span class="about-stage__tab-index">{String(index + 1).padStart(2, '0')}</span>
+              <span class="about-stage__tab-label">{frame.tab}</span>
+            </button>
+          ))}
+        </div>
       </figure>
 
-      <article class="panel" data-gsap="fade">
-        <div class="studio__about-body">
-          <div class="label">Profile</div>
-          <h3>{site.about.role}</h3>
-
-          <div class="studio__copy">
-            {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-          </div>
-
-          <div class="studio__pills">
-            <span class="pill">{site.about.location}</span>
-            <span class="pill">{site.about.availability}</span>
-          </div>
-
-          <dl class="about-facts">
-            <div>
-              <dt>Role</dt>
-              <dd>{site.about.role}</dd>
-            </div>
-            <div>
-              <dt>Based in</dt>
-              <dd>{site.about.location}</dd>
-            </div>
-            <div>
-              <dt>Available for</dt>
-              <dd>{site.about.availability}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-            </div>
-          </dl>
+      <article class="panel about-profile" data-gsap="fade">
+        <div class="about-profile__head">
+          <span class="label">Profile / 01</span>
+          <span class="label">{site.location}</span>
         </div>
+
+        <h3 class="about-profile__role">{site.about.role}</h3>
+
+        <div class="about-profile__copy">
+          {site.about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <dl class="about-facts">
+          <div>
+            <dt>Role</dt>
+            <dd>{site.about.role}</dd>
+          </div>
+          <div>
+            <dt>Based in</dt>
+            <dd>{site.about.location}</dd>
+          </div>
+          <div>
+            <dt>Available for</dt>
+            <dd>{site.about.availability}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
       </article>
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-about]')
+    if (!root) return
+
+    const tabs = Array.from(root.querySelectorAll('[data-about-tab]'))
+    const panels = Array.from(root.querySelectorAll('[data-about-frame]'))
+    if (!tabs.length || tabs.length !== panels.length) return
+
+    const activate = (index) => {
+      tabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === index
+        tab.classList.toggle('is-active', active)
+        tab.setAttribute('aria-selected', String(active))
+        tab.tabIndex = active ? 0 : -1
+      })
+      panels.forEach((panel, panelIndex) => {
+        const active = panelIndex === index
+        panel.hidden = !active
+        panel.classList.toggle('is-active', active)
+      })
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index))
+    })
+
+    root.addEventListener('keydown', (event) => {
+      const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End']
+      if (!keys.includes(event.key)) return
+      event.preventDefault()
+      const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
+      let next = current
+      if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = tabs.length - 1
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length
+      else next = (current - 1 + tabs.length) % tabs.length
+      activate(next)
+      tabs[next].focus()
+    })
+  })()
+</script>
