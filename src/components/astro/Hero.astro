@@ -4,11 +4,11 @@ import { site } from '../../data/site'
 const roles = ['Graphic design', '3D modeling', 'Visual design', 'Management roles']
 
 const slides = [
-  { src: '/images/showcase-1.webp', label: 'Selected work' },
-  { src: '/images/pukar-wanem-2.webp', label: 'Atlas Vanguard character' },
-  { src: '/images/cygnus-1.webp', label: 'Optycygnus character' },
-  { src: '/images/showcase-5.webp', label: 'Selected work detail' },
-  { src: '/images/galaxy-1.webp', label: 'Galaxy simulation' },
+  { src: '/images/showcase-1.webp', alt: 'Formula 1 championship standings graphic', label: 'Formula 1 / Championship standings' },
+  { src: '/images/pukar-wanem-2.webp', alt: 'Atlas Vanguard character model', label: 'Atlas Vanguard / Character study' },
+  { src: '/images/cygnus-1.webp', alt: 'Optycygnus character model', label: 'Optycygnus / 3D character' },
+  { src: '/images/showcase-5.webp', alt: 'A-10 Warthog poster design', label: 'A-10 Warthog / Poster study' },
+  { src: '/images/galaxy-1.webp', alt: 'Galaxy simulation render', label: 'Galaxy / Simulation study' },
 ]
 ---
 
@@ -60,10 +60,14 @@ const slides = [
           <figure class:list={['hero__slide', { 'is-active': index === 0 }]} data-hero-slide>
             <img
               src={slide.src}
-              alt={slide.label}
+              alt={slide.alt}
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchpriority={index === 0 ? 'high' : 'auto'}
             />
+            <figcaption class="hero__caption">
+              <span class="hero__caption-label">Selected work / {String(index + 1).padStart(2, '0')}</span>
+              <span class="hero__caption-title">{slide.label}</span>
+            </figcaption>
           </figure>
         ))}
         <div class="hero__count" data-hero-count>01 / {String(slides.length).padStart(2, '0')}</div>
