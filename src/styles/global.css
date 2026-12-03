@@ -1906,6 +1906,28 @@ img {
   object-position: center;
 }
 
+.about-stage__quote {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.about-stage__quote p {
+  max-width: 22ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
 .about-profile {
   display: flex;
   flex-direction: column;

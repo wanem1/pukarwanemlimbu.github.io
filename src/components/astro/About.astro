@@ -1,5 +1,12 @@
 ---
 import { site } from '../../data/site'
+
+const quotes = [
+  'Curiosity shapes the idea. Craft brings it to life.',
+  'Every detail is a chance to make something meaningful.',
+  'Stay curious. Build with purpose. Keep creating.',
+  'Make room for imagination, then give it form.',
+]
 ---
 
 <section id="about" class="section">
@@ -27,6 +34,10 @@ import { site } from '../../data/site'
             loading="eager"
           />
         </div>
+        <blockquote class="about-stage__quote" data-about-quotes={JSON.stringify(quotes)}>
+          <span class="label">Creative perspective / <span data-about-quote-count>01 / {String(quotes.length).padStart(2, '0')}</span></span>
+          <p data-about-quote aria-live="off">{quotes[0]}</p>
+        </blockquote>
       </figure>
 
       <article class="panel about-profile" data-gsap="fade">
@@ -63,3 +74,35 @@ import { site } from '../../data/site'
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const quote = document.querySelector('[data-about-quote]')
+    const count = document.querySelector('[data-about-quote-count]')
+    const quoteStage = document.querySelector('[data-about-quotes]')
+    if (!quote || !count || !quoteStage) return
+
+    const quotes = JSON.parse(quoteStage.dataset.aboutQuotes)
+    let index = 0
+    let timer
+
+    const showNext = () => {
+      index = (index + 1) % quotes.length
+      quote.textContent = quotes[index]
+      count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(quotes.length).padStart(2, '0')}`
+    }
+    const start = () => {
+      if (!document.hidden && !timer) timer = window.setInterval(showNext, 6000)
+    }
+    const stop = () => {
+      window.clearInterval(timer)
+      timer = undefined
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop()
+      else start()
+    })
+    start()
+  })()
+</script>
