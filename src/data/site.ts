@@ -135,7 +135,7 @@ export const site = {
     },
   ] satisfies ExperienceEntry[],
   education: [
-    { qualification: 'MBA with Specialisation in Project Management', institution: 'Islington College, London Metropolitan University', years: '2024 — 2026', notes: '' },
+    { qualification: 'MBA with Specialisation in Project Management', institution: 'Islington College, London Metropolitan University', years: '2024 — 2026', notes: 'Pass With Merit' },
     { qualification: 'BSc (Hons) Multimedia', institution: 'Islington College, London Metropolitan University', years: '2021 — 2024', notes: 'First Class Honors' },
     { qualification: 'High School', institution: 'Delhi Public School, B.P.K.I.H.S, Dharan, Sunsari', years: '2018 — 2021', notes: '' },
     { qualification: 'Secondary School', institution: 'Delhi Public School, B.P.K.I.H.S, Dharan, Sunsari', years: '2014 — 2018', notes: '' },
