@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/astro/Header.astro'
+import Footer from '../components/astro/Footer.astro'
+import About from '../components/astro/About.astro'
+import Capabilities from '../components/astro/Capabilities.astro'
+---
+
+<Layout title="The Mind — Pukar Wanem Limbu" description="Creative identity, disciplines and capabilities.">
+  <Header />
+  <main class="environment environment--mind">
+    <header class="environment__masthead">
+      <div class="shell">
+        <span class="label">Environment 02 / The Mind</span>
+        <h1>Creative identity,<br /><em>made visible.</em></h1>
+      </div>
+    </header>
+    <About />
+    <Capabilities />
+  </main>
+  <Footer />
+</Layout>

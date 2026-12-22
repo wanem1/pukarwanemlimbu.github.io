@@ -1,0 +1,119 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Header from '../../components/astro/Header.astro'
+import Footer from '../../components/astro/Footer.astro'
+import { site } from '../../data/site'
+import { projectSlug } from '../../data/projectSlugs'
+
+export function getStaticPaths() {
+  return site.projects.map((project, index) => ({
+    params: { slug: projectSlug(project.title) },
+    props: { project, index },
+  }))
+}
+
+const { project, index } = Astro.props
+const markers = project.tags.split(',').map((t: string) => t.trim())
+const related = site.projects
+  .map((p, i) => ({ p, i, shared: p.tags.split(',').filter((t: string) => markers.includes(t.trim())).length }))
+  .filter((entry) => entry.i !== index && entry.shared > 0)
+  .sort((a, b) => b.shared - a.shared)
+  .slice(0, 4)
+const variant = (index % 4) + 1
+---
+
+<Layout title={`${project.title} — Archive / ${site.initials}`} description={`${project.title} — ${project.tags}`}>
+  <Header />
+  <main class={`case-study case-study--${project.type.toLowerCase()} case-study--v${variant}`}>
+    <div class="case__bar">
+      <a class="cortex__btn" href="/#work">← Back to archive</a>
+      <span class="label">Artefact {String(index + 1).padStart(2, '0')} / {String(site.projects.length).padStart(2, '0')} — {project.type}</span>
+      <span class="label">{site.initials} / Living archive</span>
+    </div>
+
+    <header class="case__hero">
+      <div class="case__hero-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+      <div class="case__hero-main">
+        <span class="label">Project introduction / {project.type}</span>
+        <h1>{project.title}</h1>
+        <p class="case__markers">{project.tags}</p>
+      </div>
+      <div class="case__hero-figure">
+        <img src={`/images/${project.images[0]}`} alt={project.title} />
+      </div>
+    </header>
+
+    <section class="case__section case__facts">
+      <div class="label">Archive classification</div>
+      <dl>
+        <div><dt>Classification</dt><dd>{project.type}</dd></div>
+        <div><dt>Markers</dt><dd>{markers.map((m) => <span class="case__tag">{m}</span>)}</dd></div>
+        <div><dt>Visual record</dt><dd>{String(project.images.length).padStart(2, '0')} plates</dd></div>
+        <div><dt>Collection</dt><dd>{site.name} — {site.role}</dd></div>
+      </dl>
+    </section>
+
+    <section class="case__section">
+      <div class="case__section-head">
+        <span class="label">Visual record / complete sequence</span>
+        <span class="label">Select a plate to enlarge</span>
+      </div>
+      <div class="case__plates">
+        {project.images.map((image, i) => (
+          <figure class={`case__plate ${i === 0 ? 'is-lead' : ''}`}>
+            <button type="button" class="case__plate-btn" data-case-image={`/images/${image}`} data-cursor="ENLARGE" aria-label={`Enlarge plate ${i + 1}`}>
+              <img src={`/images/${image}`} alt={`${project.title} — plate ${i + 1}`} loading={i < 2 ? 'eager' : 'lazy'} />
+            </button>
+            <figcaption><span>PLATE {String(i + 1).padStart(2, '0')}</span><span>{project.title}</span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="case__section case__related">
+      <div class="case__section-head"><span class="label">Related artefacts / shared markers</span></div>
+      {related.length ? (
+        <div class="case__related-grid">
+          {related.map(({ p, i }) => (
+            <a class="case__related-card" href={`/archive/${projectSlug(p.title)}/`}>
+              <img src={`/images/${p.images[0]}`} alt="" loading="lazy" />
+              <span class="label">{String(i + 1).padStart(2, '0')} / {p.type}</span>
+              <h3>{p.title}</h3>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p class="case__empty">No other artefacts share these markers.</p>
+      )}
+    </section>
+
+    <section class="case__section case__transmission">
+      <span class="label">Transmission / about this work</span>
+      <h2>Request context or collaborate</h2>
+      <p>Project notes and process documentation are available on request.</p>
+      <a class="cortex__btn" href="/#contact">Open a channel →</a>
+    </section>
+  </main>
+
+  <dialog class="case__dialog" id="case-dialog" aria-label="Enlarged plate">
+    <button type="button" class="cortex__btn case__dialog-close" aria-label="Close">✕</button>
+    <img id="case-dialog-img" alt="" />
+  </dialog>
+  <Footer />
+</Layout>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('case-dialog')
+    const img = document.getElementById('case-dialog-img')
+    if (!dialog || !img) return
+    document.querySelectorAll<HTMLButtonElement>('[data-case-image]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        img.src = btn.dataset.caseImage || ''
+        dialog.showModal()
+      })
+    })
+    dialog.querySelector('.case__dialog-close')?.addEventListener('click', () => dialog.close())
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close() })
+  })()
+</script>

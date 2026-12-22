@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { site, type Project } from '../data/site'
+import { caseStudyUrl } from '../data/projectSlugs'
 import { Reveal, Section, SectionHeading } from './ui'
 
 type Category = 'all' | '3d' | 'material' | 'jewelry' | 'graphic' | 'uiux' | 'teaching'
@@ -45,6 +46,20 @@ export default function WorkGallery() {
   const [filter, setFilter] = useState<Category>('all')
   const [selected, setSelected] = useState<number | null>(null)
   const [expandedImage, setExpandedImage] = useState<number | null>(null)
+  const [hovered, setHovered] = useState<number | null>(null)
+  const [view, setView] = useState<'grid' | 'index'>('grid')
+  const peekRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return
+    const onMove = (event: PointerEvent) => {
+      if (peekRef.current) {
+        peekRef.current.style.transform = `translate3d(${event.clientX + 24}px, ${event.clientY - 90}px, 0)`
+      }
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [])
 
   const projects = useMemo(
     () => site.projects.filter((project) => filter === 'all' || categoryOf(project) === filter),
@@ -93,36 +108,51 @@ export default function WorkGallery() {
         }
         description="Graphics, 3D assets and visual experiments — a running index of commissions, studies and collaborations. Open any piece for a closer look."
         action={
-          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-            <span className="text-accent">{String(projects.length).padStart(2, '0')}</span> projects
+          <div className="work-view-toggle">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              <span className="text-accent">{String(projects.length).padStart(2, '0')}</span> projects
+            </span>
+            <div className="work-view-switch" role="group" aria-label="Work layout">
+              <button type="button" className={view === 'grid' ? 'is-active' : ''} aria-pressed={view === 'grid'} onClick={() => setView('grid')}>Grid</button>
+              <button type="button" className={view === 'index' ? 'is-active' : ''} aria-pressed={view === 'index'} onClick={() => setView('index')}>Index</button>
+            </div>
           </div>
         }
       />
 
-      <Reveal className="mb-8">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line pb-4">
-          {categoryOptions.map((option) => {
-            const active = filter === option.id
-
-            return (
-              <button
-                key={option.id}
-                type="button"
-                title={option.full}
-                aria-pressed={active}
-                onClick={() => setFilter(option.id)}
-                className={`group inline-flex items-baseline gap-1.5 font-mono text-xs uppercase tracking-[0.06em] transition-colors sm:text-[13px] ${
-                  active ? 'text-paper' : 'text-paper/60 hover:text-paper'
-                }`}
-              >
-                {option.label}
-                <span className={`text-[10px] transition-colors ${active ? 'text-accent' : 'text-muted group-hover:text-accent'}`}>
-                  {String(countFor(option.id)).padStart(2, '0')}
-                </span>
-              </button>
-            )
-          })}
+      <div className="work-spotlight" aria-live="polite">
+        <div className="work-spotlight__meta">
+          <span className="label">Now viewing</span>
+          <strong className="work-spotlight__title">
+            {hovered !== null && projects[hovered]
+              ? projects[hovered].title
+              : 'Hover a piece to inspect · Click to open'}
+          </strong>
         </div>
+        <div className="work-spotlight__tags font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          {hovered !== null && projects[hovered]
+            ? `${projects[hovered].type} · ${projects[hovered].tags}`
+            : `${activeLabel}`}
+        </div>
+      </div>
+
+      <Reveal className="work-filters">
+        {categoryOptions.map((option) => {
+          const active = filter === option.id
+          return (
+            <button
+              key={option.id}
+              type="button"
+              title={option.full}
+              aria-pressed={active}
+              onClick={() => setFilter(option.id)}
+              className={`work-filter ${active ? 'is-active' : ''}`}
+            >
+              <span className="work-filter__label">{option.label}</span>
+              <span className="work-filter__count">{String(countFor(option.id)).padStart(2, '0')}</span>
+            </button>
+          )
+        })}
       </Reveal>
 
       {projects.length === 0 ? (
@@ -133,19 +163,26 @@ export default function WorkGallery() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-12 lg:gap-x-8 lg:gap-y-14">
+        <div className={view === 'grid'
+          ? 'work-grid grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-12 lg:gap-x-8 lg:gap-y-14'
+          : 'work-index'}>
           {projects.map((project, index) => {
             const isLast = index === projects.length - 1 && projects.length % 2 === 1
             const tile = isLast ? lastLayout : layout[index % layout.length]
+            const isHovered = hovered === index
 
             return (
-              <Reveal key={`${project.images[0]}-${index}`} className={tile.span} delay={(index % 3) * 0.04}>
+              <Reveal key={`${project.images[0]}-${index}`} className={view === 'grid' ? tile.span : 'work-index__row-wrap'} delay={(index % 3) * 0.04}>
                 <button
                   type="button"
                   onClick={() => setSelected(index)}
-                  className="group block w-full text-left"
+                  onPointerEnter={() => setHovered(index)}
+                  onPointerLeave={() => setHovered(null)}
+                  onFocus={() => setHovered(index)}
+                  onBlur={() => setHovered(null)}
+                  className={`group block w-full text-left work-card ${isHovered ? 'is-hovered' : ''}`}
                 >
-                  <div className={`work-media relative w-full overflow-hidden bg-panel ${tile.media}`}>
+                  <div className={`work-media work-card__media relative w-full overflow-hidden bg-panel ${tile.media}`}>
                     <div className="work-media__inner">
                       <img
                         src={`${site.imageFolder}${project.images[0]}`}
@@ -156,11 +193,11 @@ export default function WorkGallery() {
                       />
                     </div>
                     {project.images.length > 1 && (
-                      <span className="absolute bottom-4 left-4 bg-ink/80 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-paper">
+                      <span className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-ink/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-paper backdrop-blur">
                         {String(project.images.length).padStart(2, '0')} images
                       </span>
                     )}
-                    <span className="pointer-events-none absolute right-4 top-4 grid h-9 w-9 place-items-center bg-paper text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="pointer-events-none absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-accent text-accent-ink opacity-0 shadow-[0_0_24px_var(--accent)] transition-opacity duration-300 group-hover:opacity-100">
                       <ArrowUpRight size={16} />
                     </span>
                   </div>
@@ -178,15 +215,22 @@ export default function WorkGallery() {
                       {project.type}
                     </span>
                   </div>
-                  <p className="mt-1 pl-[1.7rem] font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                  <p className="work-tags mt-1 pl-[1.7rem] font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                     {project.tags}
                   </p>
+                  <span className="work-index__arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
                 </button>
               </Reveal>
             )
           })}
         </div>
       )}
+
+      <div ref={peekRef} className={`work-peek ${hovered !== null && view === 'grid' ? 'is-visible' : ''}`} aria-hidden="true">
+        {hovered !== null && projects[hovered] && (
+          <img src={`${site.imageFolder}${projects[hovered].images[0]}`} alt="" loading="lazy" />
+        )}
+      </div>
 
       {activeProject && selected !== null && (
         <div
@@ -250,7 +294,10 @@ export default function WorkGallery() {
               })}
             </div>
             <footer className="flex items-center justify-between border-t border-line px-6 py-4 sm:px-8">
-              <span className="label">Selected work / {activeProject.type}</span>
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="label">Selected work / {activeProject.type}</span>
+                <a className="cortex__btn" href={caseStudyUrl(activeProject.title)} data-cursor="CASE">Open case study →</a>
+              </div>
               <div className="flex gap-2">
                 <button
                   type="button"

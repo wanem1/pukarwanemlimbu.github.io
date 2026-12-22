@@ -4,6 +4,17 @@ import { site } from '../../data/site'
 
 <footer class="site-footer">
   <div class="shell">
+    <div class="site-footer__cta" data-gsap="fade">
+      <span class="label">Have a project in mind?</span>
+      <a class="site-footer__headline" href="/transmission/">
+        Let&apos;s make something <span class="accent">unforgettable</span><span class="site-footer__dot">.</span>
+      </a>
+      <a class="btn-primary site-footer__cta-btn" href={`mailto:${site.email}`}>
+        Start a conversation
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+      </a>
+    </div>
+
     <div class="site-footer__top">
       <div>
         <div class="footer-brand">
@@ -11,7 +22,7 @@ import { site } from '../../data/site'
           <span>{site.name}</span>
         </div>
         <p>
-          Designed and built with attention to detail. Everything on this site is hand-maintained — from the
+          Designed and built with attention to detail. Everything on this site is hand-maintained &mdash; from the
           geometry to the grid lines.
         </p>
       </div>
@@ -34,8 +45,8 @@ import { site } from '../../data/site'
     </div>
 
     <div class="site-footer__bottom">
-      <span>© {new Date().getFullYear()} {site.name}</span>
-      <a href="#top">Back to top ↑</a>
+      <span>&copy; {new Date().getFullYear()} {site.name}</span>
+      <a href="/#top">Back to top &uarr;</a>
     </div>
   </div>
 </footer>

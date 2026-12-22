@@ -1,32 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Header from '../components/astro/Header.astro'
-import Hero from '../components/astro/Hero.astro'
-import About from '../components/astro/About.astro'
-import Capabilities from '../components/astro/Capabilities.astro'
-import Experience from '../components/astro/Experience.astro'
-import Education from '../components/astro/Education.astro'
-import Journal from '../components/astro/Journal.astro'
+import CortexMap from '../components/CortexMap'
 import Footer from '../components/astro/Footer.astro'
-import WorkGallery from '../components/WorkGallery'
-import ModelViewer from '../components/ModelViewer'
-import Discussion from '../components/Discussion'
-import Contact from '../components/Contact'
 ---
 
 <Layout>
   <Header />
   <main>
-    <Hero />
-    <WorkGallery client:visible />
-    <ModelViewer client:only="react" />
-    <About />
-    <Capabilities />
-    <Experience />
-    <Education />
-    <Journal />
-    <Discussion client:only="react" />
-    <Contact client:visible />
+    <CortexMap client:load />
+    <section class="portal-directory" aria-labelledby="portal-directory-title">
+      <div class="shell">
+        <div class="portal-directory__head">
+          <span class="label">Choose an environment</span>
+          <h2 id="portal-directory-title">Enter the archive</h2>
+        </div>
+        <nav class="portal-directory__grid" aria-label="Portfolio environments">
+          <a href="/mind/"><span>01</span><strong>The Mind</strong><small>Identity & disciplines</small></a>
+          <a href="/archive/"><span>02</span><strong>The Archive</strong><small>Selected work</small></a>
+          <a href="/lab/"><span>03</span><strong>The Lab</strong><small>Experiments & 3D</small></a>
+          <a href="/chronicle/"><span>04</span><strong>The Chronicle</strong><small>Journey & writing</small></a>
+          <a href="/transmission/"><span>05</span><strong>The Transmission</strong><small>Contact & profiles</small></a>
+        </nav>
+      </div>
+    </section>
   </main>
   <Footer />
 </Layout>

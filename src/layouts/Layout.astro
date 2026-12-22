@@ -1,4 +1,5 @@
----
+﻿---
+import AmbientScene from '../components/AmbientScene'
 import '@fontsource-variable/space-grotesk'
 import '@fontsource-variable/inter'
 import '@fontsource/ibm-plex-mono/400.css'
@@ -12,17 +13,17 @@ interface Props {
 }
 
 const {
-  title = 'Pukar Wanem Limbu — Multimedia Generalist',
-  description = 'Multimedia generalist working across 3D, character and jewelry design, branding and motion.',
+  title = 'DIGITAL CONSCIOUSNESS — Pukar Wanem Limbu',
+  description = 'An interactive digital artefact: 3D, character and jewelry design, branding and motion by Pukar Wanem Limbu.',
 } = Astro.props
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#e8e3d7" />
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -33,213 +34,241 @@ const {
       (() => {
         try {
           const saved = localStorage.getItem('pwl-theme')
-          const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches
-          const theme = saved === 'light' || saved === 'dark' ? saved : prefersLight ? 'light' : 'dark'
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          const theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light'
           document.documentElement.dataset.theme = theme
         } catch {
-          document.documentElement.dataset.theme = 'dark'
+          document.documentElement.dataset.theme = 'light'
         }
       })()
     </script>
   </head>
   <body>
     <Loader />
-    <div class="site-bg" aria-hidden="true"></div>
-    <div class="page-scrubber" data-page-scrubber>
-      <span class="page-scrubber__track" data-scroll-track aria-hidden="true"></span>
-      <button
-        type="button"
-        class="page-scrubber__thumb"
-        data-scroll-thumb
-        role="slider"
-        aria-label="Page scroll position"
-        aria-orientation="vertical"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-        aria-valuetext="0% down the page"
-      >
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M8 2.5v11m-3-7 3-3 3 3m-6 4 3 3 3-3" />
-        </svg>
-      </button>
+    <div class="route-progress" data-route-progress aria-hidden="true"></div>
+    <div class="route-transition" data-route-transition aria-hidden="true">
+      <div class="route-transition__mark">
+        <span>PWL</span>
+        <b>Moving through the archive</b>
+      </div>
+    </div>
+    <div class="site-bg" aria-hidden="true">
+      <AmbientScene client:load />
+      <div class="site-bg__scrim"></div>
+      <div class="site-bg__grid"></div>
+      <div class="site-bg__noise"></div>
+    </div>
+    <div class="cursor-glow" data-cursor-glow aria-hidden="true"></div>
+    <div class="instrument-cursor" data-instrument-cursor aria-hidden="true">
+      <span class="instrument-cursor__label" data-cursor-label></span>
+    </div>
+    <div class="instrument-hud" aria-hidden="true">
+      <span data-hud-coords>000 / 000</span>
+      <span data-hud-chapter>00 / OPENING</span>
+      <span data-hud-time>--:--:-- NPT</span>
     </div>
     <slot />
     <script>
       import { gsap } from 'gsap'
       import { ScrollTrigger } from 'gsap/ScrollTrigger'
+      import Lenis from 'lenis'
 
       gsap.registerPlugin(ScrollTrigger)
-
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const progressLine = document.querySelector<HTMLElement>('.header-line')
-      const nativeProgress = progressLine
-        ? getComputedStyle(progressLine, '::after').animationName === 'scroll-progress'
-        : false
-      const scrollControl = document.querySelector<HTMLElement>('[data-page-scrubber]')
-      const scrollTrack = document.querySelector<HTMLElement>('[data-scroll-track]')
-      const scrollThumb = document.querySelector<HTMLButtonElement>('[data-scroll-thumb]')
-      const scrollRoot = document.scrollingElement
-      const getMaxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
 
-      if (progressLine || scrollThumb) {
-        let frame = 0
-
-        const updateScrollState = () => {
-          frame = 0
-          const maxScroll = getMaxScroll()
-          const progress = maxScroll > 0 ? Math.max(0, Math.min(window.scrollY / maxScroll, 1)) : 0
-
-          if (progressLine && (reduce || !nativeProgress)) {
-            progressLine.style.setProperty('--scroll-progress', String(progress))
-          }
-          if (scrollThumb) {
-            scrollThumb.style.setProperty('--scroll-position', `${progress * 100}%`)
-            scrollThumb.setAttribute('aria-valuenow', String(Math.round(progress * 100)))
-            scrollThumb.setAttribute('aria-valuetext', `${Math.round(progress * 100)}% down the page`)
-          }
-        }
-
-        const scheduleScrollStateUpdate = () => {
-          if (!frame) frame = requestAnimationFrame(updateScrollState)
-        }
-
-        window.addEventListener('scroll', scheduleScrollStateUpdate, { passive: true })
-        window.addEventListener('resize', scheduleScrollStateUpdate, { passive: true })
-        updateScrollState()
+      let lenis: Lenis | null = null
+      if (!reduce) {
+        lenis = new Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: 0.9 })
+        lenis.on('scroll', ScrollTrigger.update)
+        gsap.ticker.add((time) => { lenis?.raf(time * 1000) })
+        gsap.ticker.lagSmoothing(0)
       }
 
-      if (scrollControl && scrollTrack && scrollThumb && scrollRoot) {
-        let dragging = false
-        let dragFrame = 0
-        let dragOffset = 0
-        let pointerY = 0
-        let previousScrollBehavior = ''
-
-        const scrollToPointer = (clientY: number) => {
-          const trackRect = scrollTrack.getBoundingClientRect()
-          const progress = trackRect.height > 0
-            ? Math.max(0, Math.min((clientY - dragOffset - trackRect.top) / trackRect.height, 1))
-            : 0
-          scrollRoot.scrollTop = progress * getMaxScroll()
+      const cursor = document.querySelector<HTMLElement>('[data-instrument-cursor]')
+      const cursorLabel = document.querySelector<HTMLElement>('[data-cursor-label]')
+      const hudCoords = document.querySelector<HTMLElement>('[data-hud-coords]')
+      const hudChapter = document.querySelector<HTMLElement>('[data-hud-chapter]')
+      const hudTime = document.querySelector<HTMLElement>('[data-hud-time]')
+      if (cursor && window.matchMedia('(pointer: fine)').matches) {
+        let gx = window.innerWidth / 2, gy = window.innerHeight / 2, tx = gx, ty = gy
+        window.addEventListener('pointermove', (e) => {
+          tx = e.clientX; ty = e.clientY; cursor.style.opacity = '1'
+          if (hudCoords) hudCoords.textContent = `${String(Math.round(e.clientX)).padStart(3, '0')} / ${String(Math.round(e.clientY)).padStart(3, '0')}`
+        }, { passive: true })
+        window.addEventListener('pointerleave', () => { cursor.style.opacity = '0' })
+        const tick = () => {
+          gx += (tx - gx) * 0.22; gy += (ty - gy) * 0.22
+          cursor.style.transform = `translate3d(${gx}px, ${gy}px, 0)`
+          requestAnimationFrame(tick)
         }
+        requestAnimationFrame(tick)
+        document.addEventListener('pointerover', (e) => {
+          const t = (e.target as Element | null)?.closest<HTMLElement>('[data-cursor], a, button, [role="button"], .work-card')
+          cursor.classList.toggle('is-active', !!t)
+          if (cursorLabel) cursorLabel.textContent = t?.dataset.cursor || (t?.closest('.work-card') ? 'OPEN' : t ? 'GO' : '')
+        })
+      }
 
-        const onPointerDown = (event: PointerEvent) => {
-          if (event.button !== 0 || !event.isPrimary) return
-          const thumbRect = scrollThumb.getBoundingClientRect()
-          dragOffset = event.clientY - (thumbRect.top + thumbRect.height / 2)
-          pointerY = event.clientY
-          dragging = true
-          previousScrollBehavior = document.documentElement.style.scrollBehavior
-          document.documentElement.style.scrollBehavior = 'auto'
-          scrollThumb.classList.add('is-dragging')
-          scrollThumb.setPointerCapture(event.pointerId)
-          event.preventDefault()
-        }
+      const tickTime = () => {
+        if (hudTime) hudTime.textContent = `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kathmandu', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date())} NPT`
+      }
+      tickTime()
+      window.setInterval(tickTime, 1000)
 
-        const onPointerMove = (event: PointerEvent) => {
-          if (!dragging) return
-          pointerY = event.clientY
-          if (dragFrame) return
-          dragFrame = requestAnimationFrame(() => {
-            dragFrame = 0
-            scrollToPointer(pointerY)
+      const header = document.querySelector<HTMLElement>('[data-site-header]')
+      const navLinks = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-link][data-target]'))
+      const sections = navLinks.map((l) => document.getElementById(l.dataset.target || '')).filter((s): s is HTMLElement => !!s)
+      let activeId = ''
+      const updateNav = () => {
+        header?.classList.toggle('is-scrolled', window.scrollY > 24)
+        const line = window.scrollY + window.innerHeight * 0.32
+        let current = sections[0]?.id || ''
+        for (const s of sections) if (s.offsetTop <= line) current = s.id
+        if (current === activeId) return
+        activeId = current
+        navLinks.forEach((l) => {
+          const on = l.dataset.target === current
+          l.classList.toggle('is-active', on)
+          if (on) l.setAttribute('aria-current', 'location')
+          else l.removeAttribute('aria-current')
+        })
+        if (hudChapter) hudChapter.textContent = `${String(navLinks.findIndex((l) => l.dataset.target === current) + 1).padStart(2, '0')} / ${current.toUpperCase()}`
+      }
+      window.addEventListener('scroll', updateNav, { passive: true })
+      updateNav()
+
+      const syncNavLock = () => {
+        const open = document.documentElement.classList.contains('nav-open') || document.documentElement.classList.contains('artefact-open')
+        if (lenis) open ? lenis.stop() : lenis.start()
+        document.body.style.overflow = open ? 'hidden' : ''
+      }
+      new MutationObserver(syncNavLock).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
+      document.addEventListener('click', (e) => {
+        const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]')
+        if (!link) return
+        const id = link.getAttribute('href')?.slice(1)
+        const target = id ? document.getElementById(id) : null
+        if (!target) return
+        e.preventDefault()
+        const top = id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - 80
+        if (lenis) lenis.scrollTo(top, { duration: 1.15 })
+        else window.scrollTo({ top, behavior: reduce ? 'instant' : 'smooth' })
+        history.replaceState(null, '', `#${id}`)
+      })
+
+      if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+        document.querySelectorAll<HTMLElement>('.btn, .btn-primary, .icon-button, .header-cta, .nav-link, .wordmark').forEach((el) => {
+          el.addEventListener('pointermove', (e: PointerEvent) => {
+            const r = el.getBoundingClientRect()
+            const x = (e.clientX - (r.left + r.width / 2)) * 0.18
+            const y = (e.clientY - (r.top + r.height / 2)) * 0.18
+            el.style.transform = `translate(${x}px, ${y}px)`
           })
-        }
-
-        const onPointerUp = (event: PointerEvent) => {
-          if (!dragging) return
-          dragging = false
-          if (dragFrame) cancelAnimationFrame(dragFrame)
-          dragFrame = 0
-          scrollToPointer(event.clientY)
-          document.documentElement.style.scrollBehavior = previousScrollBehavior
-          scrollThumb.classList.remove('is-dragging')
-        }
-
-        const onKeyDown = (event: KeyboardEvent) => {
-          const maxScroll = getMaxScroll()
-          let nextScroll: number | null = null
-          const currentScroll = scrollRoot.scrollTop
-
-          if (event.key === 'ArrowDown') nextScroll = currentScroll + maxScroll * 0.02
-          if (event.key === 'ArrowUp') nextScroll = currentScroll - maxScroll * 0.02
-          if (event.key === 'PageDown') nextScroll = currentScroll + window.innerHeight * 0.8
-          if (event.key === 'PageUp') nextScroll = currentScroll - window.innerHeight * 0.8
-          if (event.key === 'Home') nextScroll = 0
-          if (event.key === 'End') nextScroll = maxScroll
-
-          if (nextScroll === null) return
-          event.preventDefault()
-          const targetScroll = Math.max(0, Math.min(nextScroll, maxScroll))
-          if (reduce || event.key === 'Home' || event.key === 'End') {
-            window.scrollTo({ top: targetScroll, behavior: 'instant' })
-          } else {
-            window.scrollTo({ top: targetScroll, behavior: 'smooth' })
-          }
-        }
-
-        scrollThumb.addEventListener('pointerdown', onPointerDown)
-        scrollThumb.addEventListener('pointermove', onPointerMove)
-        scrollThumb.addEventListener('pointerup', onPointerUp)
-        scrollThumb.addEventListener('pointercancel', onPointerUp)
-        scrollThumb.addEventListener('lostpointercapture', onPointerUp)
-        scrollThumb.addEventListener('keydown', onKeyDown)
+          el.addEventListener('pointerleave', () => { el.style.transform = '' })
+        })
       }
 
       if (!reduce) {
-        const fadeItems = gsap.utils.toArray<HTMLElement>('[data-gsap="fade"]')
-        fadeItems.forEach((element) => {
-          gsap.from(element, {
-            y: 30,
-            opacity: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 88%',
-              once: true,
-            },
-          })
+        gsap.utils.toArray<HTMLElement>('[data-gsap="fade"]').forEach((el) => {
+          gsap.from(el, { y: 40, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } })
         })
-
-        const rules = gsap.utils.toArray<HTMLElement>('[data-gsap="rule"]')
-        rules.forEach((element) => {
-          gsap.from(element, {
-            scaleX: 0,
-            transformOrigin: 'left center',
-            duration: 1.1,
-            ease: 'power3.inOut',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 92%',
-              once: true,
-            },
-          })
+        gsap.utils.toArray<HTMLElement>('[data-gsap="rule"]').forEach((el) => {
+          gsap.from(el, { scaleX: 0, transformOrigin: 'left center', duration: 1.1, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
         })
-
+        gsap.utils.toArray<HTMLElement>('[data-gsap="stagger"]').forEach((group) => {
+          const items = Array.from(group.children) as HTMLElement[]
+          gsap.from(items, { y: 28, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: group, start: 'top 85%', once: true } })
+        })
         const playHero = () => {
-          const heroLines = gsap.utils.toArray<HTMLElement>('[data-hero-line]')
-          if (!heroLines.length) return
-
-          gsap.from(heroLines, {
-            yPercent: 110,
-            opacity: 0,
-            duration: 1,
-            ease: 'power4.out',
-            stagger: 0.08,
-            delay: 0.08,
-          })
+          const lines = gsap.utils.toArray<HTMLElement>('[data-hero-line]')
+          if (lines.length) gsap.from(lines, { yPercent: 120, opacity: 0, duration: 1.1, ease: 'power4.out', stagger: 0.09, delay: 0.05 })
+          const media = document.querySelector<HTMLElement>('[data-hero-media]')
+          if (media) gsap.from(media, { scale: 0.94, opacity: 0, duration: 1.4, ease: 'power3.out', delay: 0.2 })
+          const masthead = document.querySelector<HTMLElement>('.environment__masthead')
+          if (masthead) {
+            gsap.from(masthead.querySelector('.label'), { y: 18, opacity: 0, duration: 0.7, ease: 'power3.out', delay: 0.1 })
+            gsap.from(masthead.querySelector('h1'), { yPercent: 42, clipPath: 'inset(100% 0 0 0)', opacity: 0, duration: 1.1, ease: 'power4.out', delay: 0.18 })
+          }
         }
+        if (document.documentElement.classList.contains('is-loading')) document.addEventListener('pwl:intro-complete', playHero, { once: true })
+        else playHero()
+      }
+      window.addEventListener('load', () => ScrollTrigger.refresh())
 
-        if (document.documentElement.classList.contains('is-loading')) {
-          document.addEventListener('pwl:intro-complete', playHero, { once: true })
-        } else {
-          playHero()
-        }
+      // Route veil and reading progress
+      const progress = document.querySelector<HTMLElement>('[data-route-progress]')
+      const veil = document.querySelector<HTMLElement>('[data-route-transition]')
+      const routeDuration = 2
+      const updateProgress = () => {
+        if (!progress) return
+        const total = document.documentElement.scrollHeight - window.innerHeight
+        const value = total > 0 ? Math.min(1, Math.max(0, window.scrollY / total)) : 0
+        progress.style.transform = `scaleX(${value})`
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true })
+      updateProgress()
+
+      if (veil && !reduce) {
+        gsap.fromTo(veil, { clipPath: 'inset(0 0 100% 0)' }, {
+          clipPath: 'inset(0 0 0 0)',
+          duration: routeDuration / 2,
+          ease: 'power4.inOut',
+          onComplete: () => gsap.to(veil, { clipPath: 'inset(100% 0 0 0)', duration: routeDuration / 2, ease: 'power4.inOut' }),
+        })
       }
 
-      window.addEventListener('load', () => ScrollTrigger.refresh())
+      document.addEventListener('click', (event) => {
+        const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]')
+        if (!anchor || reduce || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        if (anchor.target === '_blank') return
+        const url = new URL(anchor.href, window.location.href)
+        if (url.origin !== window.location.origin || url.pathname === window.location.pathname || url.hash) return
+        event.preventDefault()
+        if (veil) {
+          gsap.killTweensOf(veil)
+          gsap.to(veil, {
+            clipPath: 'inset(0 0 0 0)',
+            duration: routeDuration,
+            ease: 'power3.inOut',
+            onComplete: () => window.location.assign(url.href),
+          })
+        }
+      })
+
+      // Environmental depth follows the pointer.
+      if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+        const masthead = document.querySelector<HTMLElement>('.environment__masthead')
+        if (masthead) {
+          masthead.addEventListener('pointermove', (event) => {
+            const rect = masthead.getBoundingClientRect()
+            const x = (event.clientX - rect.left) / rect.width - 0.5
+            const y = (event.clientY - rect.top) / rect.height - 0.5
+            masthead.style.setProperty('--mast-x', `${x * 18}px`)
+            masthead.style.setProperty('--mast-y', `${y * 12}px`)
+          })
+          masthead.addEventListener('pointerleave', () => {
+            masthead.style.setProperty('--mast-x', '0px')
+            masthead.style.setProperty('--mast-y', '0px')
+          })
+        }
+
+        document.querySelectorAll<HTMLElement>('.work-card, .case__related-card, .portal-directory__grid a').forEach((card) => {
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect()
+            const x = (event.clientX - rect.left) / rect.width - 0.5
+            const y = (event.clientY - rect.top) / rect.height - 0.5
+            card.style.setProperty('--tilt-x', `${x * 5}deg`)
+            card.style.setProperty('--tilt-y', `${y * -5}deg`)
+            card.style.setProperty('--shine-x', `${(x + 0.5) * 100}%`)
+            card.style.setProperty('--shine-y', `${(y + 0.5) * 100}%`)
+          })
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--tilt-x', '0deg')
+            card.style.setProperty('--tilt-y', '0deg')
+          })
+        })
+      }
     </script>
   </body>
 </html>

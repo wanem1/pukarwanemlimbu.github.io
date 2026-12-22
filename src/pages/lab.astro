@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/astro/Header.astro'
+import Footer from '../components/astro/Footer.astro'
+import SignalDistortion from '../components/SignalDistortion'
+import ProceduralLoom from '../components/ProceduralLoom'
+import ModelViewer from '../components/ModelViewer'
+---
+
+<Layout title="The Lab — Pukar Wanem Limbu" description="Interactive creative technology, procedural systems and 3D experiments.">
+  <Header />
+  <main class="environment environment--lab">
+    <header class="environment__masthead environment__masthead--lab">
+      <div class="shell">
+        <span class="label">Environment 04 / The Lab</span>
+        <h1>Systems that<br /><em>respond.</em></h1>
+      </div>
+    </header>
+    <section class="section">
+      <div class="shell">
+        <div class="lab-index" data-gsap="fade">
+          <span class="label">Live experiments / 01—02</span>
+          <span class="label">WebGL + Canvas</span>
+        </div>
+        <SignalDistortion client:visible />
+        <ProceduralLoom client:visible />
+      </div>
+    </section>
+    <ModelViewer client:visible />
+  </main>
+  <Footer />
+</Layout>

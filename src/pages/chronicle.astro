@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/astro/Header.astro'
+import Footer from '../components/astro/Footer.astro'
+import Experience from '../components/astro/Experience.astro'
+import Education from '../components/astro/Education.astro'
+import Journal from '../components/astro/Journal.astro'
+---
+
+<Layout title="The Chronicle — Pukar Wanem Limbu" description="Experience, education and published writing.">
+  <Header />
+  <main class="environment environment--chronicle">
+    <header class="environment__masthead environment__masthead--chronicle">
+      <div class="shell">
+        <span class="label">Environment 05 / The Chronicle</span>
+        <h1>A record of<br /><em>practice.</em></h1>
+      </div>
+    </header>
+    <Experience />
+    <Education />
+    <Journal />
+  </main>
+  <Footer />
+</Layout>

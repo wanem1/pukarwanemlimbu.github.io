@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Header from '../components/astro/Header.astro'
+import Footer from '../components/astro/Footer.astro'
+import Contact from '../components/Contact'
+---
+
+<Layout title="The Transmission — Pukar Wanem Limbu" description="Start a project or professional collaboration.">
+  <Header />
+  <main class="environment environment--transmission">
+    <header class="environment__masthead environment__masthead--transmission">
+      <div class="shell">
+        <span class="label">Environment 07 / The Transmission</span>
+        <h1>Send a signal,<br /><em>begin a dialogue.</em></h1>
+      </div>
+    </header>
+    <Contact client:load />
+  </main>
+  <Footer />
+</Layout>

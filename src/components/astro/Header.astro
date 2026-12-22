@@ -2,24 +2,39 @@
 import { site } from '../../data/site'
 
 const items = [
-  { id: 'work', label: 'Work' },
-  { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'top', label: 'Portal', index: '01', href: '/' },
+  { id: 'mind', label: 'Mind', index: '02', href: '/mind/' },
+  { id: 'work', label: 'Archive', index: '03', href: '/archive/' },
+  { id: 'lab', label: 'Lab', index: '04', href: '/lab/' },
+  { id: 'chronicle', label: 'Chronicle', index: '05', href: '/chronicle/' },
+  { id: 'articles', label: 'Writing', index: '06', href: '/articles/' },
+  { id: 'transmission', label: 'Transmission', index: '07', href: '/transmission/' },
 ]
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="shell site-header__inner">
-    <a href="#top" class="wordmark" aria-label={`${site.name} — home`}>PWL</a>
+    <a href="/" class="wordmark" aria-label="Pukar Wanem Limbu — portal">
+      <span class="wordmark__text">PWL</span><span class="wordmark__dot" aria-hidden="true"></span>
+      <span class="wordmark__caption">Portfolio / 2026</span>
+    </a>
 
-    <span class="header-line" aria-hidden="true"></span>
+    <nav class="site-nav" aria-label="Primary">
+      {items.map((item) => (
+        <a class="nav-link" data-nav-link data-target={item.id} href={item.href}>
+          <span class="nav-link__index" aria-hidden="true">{item.index}</span>
+          <span class="nav-link__label">{item.label}</span>
+        </a>
+      ))}
+    </nav>
 
     <div class="header-tools">
-      <nav class="site-nav" aria-label="Primary">
-        {items.map((item) => (
-          <a class="nav-link" href={`#${item.id}`}>{item.label}</a>
-        ))}
-      </nav>
+      <a class="header-cta" href="/transmission/">
+        <span>Start a project</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 13 13 3M5 3h8v8" />
+        </svg>
+      </a>
 
       <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Toggle colour theme">
         <svg class="theme-toggle__sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
@@ -30,13 +45,46 @@ const items = [
           <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
         </svg>
       </button>
+
+      <button type="button" class="icon-button nav-toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span class="nav-toggle__bar"></span>
+        <span class="nav-toggle__bar"></span>
+      </button>
     </div>
   </div>
+
+  <nav class="mobile-nav" id="mobile-nav" data-mobile-nav aria-label="Mobile" inert>
+    <div class="mobile-nav__inner">
+      <span class="label mobile-nav__eyebrow">Index / {site.location}</span>
+      <div class="mobile-nav__links">
+        {items.map((item) => (
+          <a class="mobile-nav__link" data-nav-link data-target={item.id} href={item.href}>
+            <span class="mobile-nav__index">{item.index}</span>
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </div>
+      <span class="label mobile-nav__foot">{site.role}</span>
+    </div>
+  </nav>
 </header>
 
 <script is:inline>
   (() => {
     const root = document.documentElement
+
+    const path = window.location.pathname.replace(/\/+/g, '/')
+    Array.from(document.querySelectorAll('[data-nav-link]')).forEach((link) => {
+      const href = link.getAttribute('href') || ''
+      const target = href === '/' ? '/' : href
+      const active = target === '/'
+        ? path === '/' || path === ''
+        : path.startsWith(target)
+      if (active) {
+        link.classList.add('is-active')
+        link.setAttribute('aria-current', 'page')
+      }
+    })
 
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -49,5 +97,20 @@ const items = [
         }
       })
     })
+
+    const toggle = document.querySelector('[data-nav-toggle]')
+    const drawer = document.querySelector('[data-mobile-nav]')
+    if (toggle && drawer) {
+      const setOpen = (open) => {
+        toggle.setAttribute('aria-expanded', String(open))
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+        document.documentElement.classList.toggle('nav-open', open)
+        drawer.toggleAttribute('inert', !open)
+      }
+      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'))
+      drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)))
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false) })
+      window.addEventListener('resize', () => { if (window.innerWidth > 1000) setOpen(false) })
+    }
   })()
 </script>

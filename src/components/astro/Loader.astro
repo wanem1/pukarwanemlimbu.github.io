@@ -6,23 +6,37 @@ const lastName = rest.join(' ')
 ---
 
 <div class="intro-loader" id="intro-loader" role="status" aria-live="polite">
+  <div class="intro-loader__grain" aria-hidden="true"></div>
+  <div class="intro-loader__glow" aria-hidden="true"></div>
+  <div class="registration registration--tl" aria-hidden="true"></div>
+  <div class="registration registration--tr" aria-hidden="true"></div>
+  <div class="registration registration--bl" aria-hidden="true"></div>
+  <div class="registration registration--br" aria-hidden="true"></div>
+
   <div class="intro-loader__top">
-    <span class="label">Portfolio / 2026</span>
+    <span class="label">Digital consciousness / Artefact 001</span>
     <span class="label">{site.location}</span>
   </div>
 
-  <div class="intro-loader__wordmark">
-    <span class="intro-loader__line">{firstName}</span>
-    <span class="intro-loader__line">{lastName}<span class="intro-loader__dot" aria-hidden="true">.</span></span>
+  <div class="intro-loader__center">
+    <span class="intro-loader__index" aria-hidden="true">CALIBRATION / 00 — 100</span>
+    <div class="intro-loader__wordmark">
+      <span class="intro-loader__line">{firstName}</span>
+      <span class="intro-loader__line">{lastName}<span class="intro-loader__dot" aria-hidden="true">.</span></span>
+    </div>
+    <div class="intro-loader__status label" data-loader-status>Initialising space</div>
   </div>
 
   <div class="intro-loader__bottom">
-    <div class="intro-loader__track">
-      <div class="intro-loader__fill"></div>
+    <div class="intro-loader__meter">
+      <span class="intro-loader__percent" data-loader-percent>000</span>
+      <div class="intro-loader__track">
+        <div class="intro-loader__fill" data-loader-fill></div>
+      </div>
     </div>
     <div class="intro-loader__foot">
       <span class="label">{site.role}</span>
-      <button type="button" class="intro-loader__skip" data-loader-skip>Skip intro</button>
+      <button type="button" class="intro-loader__skip" data-loader-skip>Skip intro <span aria-hidden="true">&rarr;</span></button>
     </div>
   </div>
 </div>
@@ -33,6 +47,10 @@ const lastName = rest.join(' ')
     if (!loader) return
 
     const root = document.documentElement
+    const percent = loader.querySelector<HTMLElement>('[data-loader-percent]')
+    const fill = loader.querySelector<HTMLElement>('[data-loader-fill]')
+    const status = loader.querySelector<HTMLElement>('[data-loader-status]')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let done = false
     let finished = false
 
@@ -42,16 +60,25 @@ const lastName = rest.join(' ')
       done = false
     }
 
-    if (done) {
+    if (done || reduce) {
       loader.remove()
       return
     }
 
     root.classList.add('is-loading')
 
+    const stages = ['Initialising space', 'Compiling shaders', 'Loading archive', 'Entering portfolio']
+    const setProgress = (p) => {
+      const v = Math.max(0, Math.min(100, Math.round(p)))
+      if (percent) percent.textContent = String(v).padStart(3, '0')
+      if (fill) fill.style.transform = `scaleX(${v / 100})`
+      if (status) status.textContent = stages[Math.min(stages.length - 1, Math.floor(v / 26))]
+    }
+
     const finish = () => {
       if (finished) return
       finished = true
+      setProgress(100)
       try {
         sessionStorage.setItem('pwl-intro', 'done')
       } catch {
@@ -60,10 +87,21 @@ const lastName = rest.join(' ')
       root.classList.remove('is-loading')
       document.dispatchEvent(new Event('pwl:intro-complete'))
       loader.classList.add('is-exiting')
-      window.setTimeout(() => loader.remove(), 520)
+      window.setTimeout(() => loader.remove(), 760)
     }
 
     loader.querySelector('[data-loader-skip]')?.addEventListener('click', finish)
-    window.setTimeout(finish, 2100)
+    const start = performance.now()
+    const duration = 1650
+    const tick = (now) => {
+      if (finished) return
+      const t = Math.min(1, (now - start) / duration)
+      const eased = 1 - Math.pow(1 - t, 2.4)
+      setProgress(eased * 98)
+      if (t < 1) requestAnimationFrame(tick)
+      else window.setTimeout(finish, 180)
+    }
+    requestAnimationFrame(tick)
+    window.setTimeout(finish, 2600)
   })()
 </script>

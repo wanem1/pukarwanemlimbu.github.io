@@ -12,6 +12,7 @@ export default function Contact() {
   const [status, setStatus] = useState('')
   const [ok, setOk] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
+  const [intent, setIntent] = useState('Project')
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -51,7 +52,7 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: site.contact.accessKey,
-          subject: `Portfolio message: ${subject || 'no subject'}`,
+          subject: `[${intent}] Portfolio message: ${subject || 'no subject'}`,
           from_name: 'Portfolio contact form',
           name: name.trim(),
           email: email.trim(),
@@ -81,10 +82,10 @@ export default function Contact() {
   return (
     <Section id="contact">
       <SectionHeading
-        eyebrow="Contact / 05"
+        eyebrow="Transmission / 09"
         title={
           <>
-            Let's make something <span className="text-accent">worth rendering</span>
+            Open a <span className="text-accent">channel</span>
           </>
         }
         description="Have a project, a collaboration, or a question about a model? Send a note and I'll get back to you."
@@ -135,8 +136,16 @@ export default function Contact() {
 
         <Reveal delay={0.1} className="panel contact__form-panel">
           <div className="contact__form-head">
-            <div className="label">Project enquiry</div>
-            <h3>Send a note</h3>
+            <div className="label">Transmission protocol</div>
+            <h3>{intent} / {site.initials}</h3>
+          </div>
+
+          <div className="contact__intents" role="group" aria-label="Transmission intent">
+            {['Project', 'Collaboration', 'Question', 'Note'].map((item) => (
+              <button key={item} type="button" className={intent === item ? 'is-active' : ''} onClick={() => setIntent(item)} data-cursor="SET">
+                {item}
+              </button>
+            ))}
           </div>
 
           <form onSubmit={submit} noValidate className="contact__form">
@@ -153,7 +162,7 @@ export default function Contact() {
 
             <label className="contact__field">
               <span className="label">Subject</span>
-              <input value={subject} onChange={(event) => setSubject(event.target.value)} className="field" placeholder="What is this about?" maxLength={100} />
+              <input value={subject} onChange={(event) => setSubject(event.target.value)} className="field" placeholder={`${intent} — what is this about?`} maxLength={100} />
             </label>
 
             <label className="contact__field">
