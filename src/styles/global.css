@@ -3934,7 +3934,7 @@ body { background: var(--ink) !important; color: var(--paper) !important; }
 /* ------------------------------------------------------------------ */
 /* ENTRANCE — THE LIVING INDEX                                          */
 /* ------------------------------------------------------------------ */
-.cortex { position: relative; min-height: calc(100svh - 3.8rem); display: flex; flex-direction: column; overflow: hidden; }
+.cortex { position: relative; min-height: calc(100svh - 3.8rem); display: flex; flex-direction: column; }
 .cortex__intro {
   position: relative; z-index: 5; padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 6rem) 1.5rem;
   pointer-events: none;
@@ -4127,8 +4127,8 @@ body { background: var(--ink) !important; color: var(--paper) !important; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 /* Cortex fixes — viewport fit, plate rhythm, scroll lock */
-html.artefact-open { overflow: hidden !important; }
-.cortex { height: calc(100svh - 3.8rem); min-height: 600px; }
+html.artefact-open { overflow-y: hidden !important; }
+.cortex { height: auto; min-height: calc(100svh - 3.8rem); }
 .cortex__intro { padding: clamp(1.25rem, 2.6vw, 2.25rem) clamp(1.25rem, 5vw, 6rem) 1rem; }
 .cortex__title { margin: clamp(0.6rem, 1.6vw, 1.4rem) 0; font-size: clamp(2.8rem, 8.2vw, 9rem); }
 .cortex__field { flex: 1 1 auto; min-height: 0; }
@@ -4152,59 +4152,11 @@ body {
   max-width: 100%;
   overflow-x: clip;
 }
-
-.portal-directory {
-  border-top: 1px solid var(--line);
-  padding: clamp(5rem, 10vw, 9rem) 0;
-  background: var(--ink);
+html {
+  overflow-y: auto;
 }
-.portal-directory__head {
-  display: grid;
-  grid-template-columns: minmax(10rem, 3fr) 9fr;
-  gap: 2rem;
-  align-items: end;
-  margin-bottom: 3rem;
-}
-.portal-directory__head h2 {
-  font-size: clamp(3rem, 7vw, 7rem);
-  line-height: 0.86;
-  letter-spacing: -0.07em;
-  text-transform: uppercase;
-}
-.portal-directory__grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-.portal-directory__grid a {
-  min-height: 16rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.25rem;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  text-decoration: none;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-.portal-directory__grid a:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.portal-directory__grid span,
-.portal-directory__grid small {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.portal-directory__grid strong {
-  max-width: 9rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2vw, 2.2rem);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+body {
+  overflow-y: auto;
 }
 
 .environment__masthead {
@@ -4250,6 +4202,12 @@ body {
     linear-gradient(90deg, transparent 0 18%, var(--line) 18% calc(18% + 1px), transparent calc(18% + 1px)),
     var(--ink);
 }
+.environment__masthead--writing {
+  background:
+    linear-gradient(0deg, transparent 0 72%, var(--line) 72% calc(72% + 1px), transparent calc(72% + 1px)),
+    repeating-linear-gradient(90deg, transparent 0 12.5%, color-mix(in srgb, var(--grid) 55%, transparent) 12.5% calc(12.5% + 1px)),
+    var(--ink);
+}
 .environment__masthead--transmission {
   background:
     repeating-radial-gradient(circle at 85% 30%, transparent 0 3rem, var(--grid) 3rem calc(3rem + 1px)),
@@ -4267,21 +4225,7 @@ body {
   margin-top: 3rem;
 }
 
-@media (max-width: 1000px) {
-  .portal-directory__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .portal-directory__head {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 767px) {
-  .portal-directory__grid {
-    grid-template-columns: 1fr;
-  }
-  .portal-directory__grid a {
-    min-height: 10rem;
-  }
   .environment__masthead {
     min-height: 28rem;
   }
@@ -4301,37 +4245,6 @@ body {
   transform-origin: left center;
   box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 70%, transparent);
   pointer-events: none;
-}
-
-.route-transition {
-  position: fixed;
-  inset: 0;
-  z-index: 499;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--accent-ink);
-  clip-path: inset(0 0 100% 0);
-  pointer-events: none;
-}
-.route-transition__mark {
-  display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-}
-.route-transition__mark span {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 12vw, 9rem);
-  font-weight: 800;
-  letter-spacing: -0.08em;
-}
-.route-transition__mark b {
-  max-width: 12rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  line-height: 1.5;
 }
 
 .environment__masthead {
@@ -4372,8 +4285,7 @@ body {
 }
 
 .work-card,
-.case__related-card,
-.portal-directory__grid a {
+.case__related-card {
   position: relative;
   --tilt-x: 0deg;
   --tilt-y: 0deg;
@@ -4385,8 +4297,7 @@ body {
   will-change: transform;
 }
 .work-card::after,
-.case__related-card::after,
-.portal-directory__grid a::after {
+.case__related-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -4397,8 +4308,7 @@ body {
   transition: opacity 0.25s ease;
 }
 .work-card:hover::after,
-.case__related-card:hover::after,
-.portal-directory__grid a:hover::after {
+.case__related-card:hover::after {
   opacity: 1;
 }
 
@@ -4414,25 +4324,6 @@ body {
 .work-card__media img,
 .case__related-card img {
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
-}
-
-.portal-directory__grid a {
-  position: relative;
-  overflow: hidden;
-}
-.portal-directory__grid a::before {
-  content: "";
-  position: absolute;
-  width: 8rem;
-  height: 8rem;
-  right: -5rem;
-  bottom: -5rem;
-  border: 1px solid currentColor;
-  transform: rotate(45deg) scale(0.65);
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.portal-directory__grid a:hover::before {
-  transform: rotate(45deg) scale(1.25);
 }
 
 .signal-lab__stage,
@@ -4458,21 +4349,18 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .route-progress,
-  .route-transition,
   .environment__masthead::before,
   .environment__masthead::after,
   .environment__masthead .shell,
   .work-card,
   .case__related-card,
-  .portal-directory__grid a,
   .signal-lab__stage::after,
   .procedural-loom__canvas::after {
     transition: none !important;
     animation: none !important;
   }
   .work-card,
-  .case__related-card,
-  .portal-directory__grid a {
+  .case__related-card {
     transform: none !important;
   }
 }

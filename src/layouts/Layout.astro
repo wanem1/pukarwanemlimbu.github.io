@@ -46,12 +46,6 @@ const {
   <body>
     <Loader />
     <div class="route-progress" data-route-progress aria-hidden="true"></div>
-    <div class="route-transition" data-route-transition aria-hidden="true">
-      <div class="route-transition__mark">
-        <span>PWL</span>
-        <b>Moving through the archive</b>
-      </div>
-    </div>
     <div class="site-bg" aria-hidden="true">
       <AmbientScene client:load />
       <div class="site-bg__scrim"></div>
@@ -140,7 +134,8 @@ const {
       const syncNavLock = () => {
         const open = document.documentElement.classList.contains('nav-open') || document.documentElement.classList.contains('artefact-open')
         if (lenis) open ? lenis.stop() : lenis.start()
-        document.body.style.overflow = open ? 'hidden' : ''
+        document.documentElement.style.overflowY = open ? 'hidden' : ''
+        document.body.style.overflowY = open ? 'hidden' : 'auto'
       }
       new MutationObserver(syncNavLock).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
@@ -196,10 +191,8 @@ const {
       }
       window.addEventListener('load', () => ScrollTrigger.refresh())
 
-      // Route veil and reading progress
+      // Reading progress
       const progress = document.querySelector<HTMLElement>('[data-route-progress]')
-      const veil = document.querySelector<HTMLElement>('[data-route-transition]')
-      const routeDuration = 2
       const updateProgress = () => {
         if (!progress) return
         const total = document.documentElement.scrollHeight - window.innerHeight
@@ -208,33 +201,6 @@ const {
       }
       window.addEventListener('scroll', updateProgress, { passive: true })
       updateProgress()
-
-      if (veil && !reduce) {
-        gsap.fromTo(veil, { clipPath: 'inset(0 0 100% 0)' }, {
-          clipPath: 'inset(0 0 0 0)',
-          duration: routeDuration / 2,
-          ease: 'power4.inOut',
-          onComplete: () => gsap.to(veil, { clipPath: 'inset(100% 0 0 0)', duration: routeDuration / 2, ease: 'power4.inOut' }),
-        })
-      }
-
-      document.addEventListener('click', (event) => {
-        const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]')
-        if (!anchor || reduce || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        if (anchor.target === '_blank') return
-        const url = new URL(anchor.href, window.location.href)
-        if (url.origin !== window.location.origin || url.pathname === window.location.pathname || url.hash) return
-        event.preventDefault()
-        if (veil) {
-          gsap.killTweensOf(veil)
-          gsap.to(veil, {
-            clipPath: 'inset(0 0 0 0)',
-            duration: routeDuration,
-            ease: 'power3.inOut',
-            onComplete: () => window.location.assign(url.href),
-          })
-        }
-      })
 
       // Environmental depth follows the pointer.
       if (!reduce && window.matchMedia('(pointer: fine)').matches) {
@@ -253,7 +219,7 @@ const {
           })
         }
 
-        document.querySelectorAll<HTMLElement>('.work-card, .case__related-card, .portal-directory__grid a').forEach((card) => {
+        document.querySelectorAll<HTMLElement>('.work-card, .case__related-card').forEach((card) => {
           card.addEventListener('pointermove', (event) => {
             const rect = card.getBoundingClientRect()
             const x = (event.clientX - rect.left) / rect.width - 0.5
